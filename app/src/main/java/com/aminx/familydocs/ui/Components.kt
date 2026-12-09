@@ -293,7 +293,10 @@ fun DocRow(data: AppData, doc: Doc, showPerson: Boolean, onClick: () -> Unit) {
                     if (doc.number.isNotBlank()) add(doc.number)
                 }.joinToString(" · ")
                 if (line.isNotBlank()) Text(line, color = fd.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(formatDate(doc.expiry), color = fd.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (doc.type == DocTypes.OLD_PASSPORT) stringResource(R.string.pages_count, doc.pages.size) else formatDate(doc.expiry),
+                    color = fd.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                )
             }
             Spacer(Modifier.width(10.dp))
             if (doc.expiry != null) StatusChip(doc.expiry)

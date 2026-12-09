@@ -15,7 +15,7 @@ object Ocr {
         val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
         val sb = StringBuilder()
         try {
-            for (bytes in pages.take(3)) {
+            for (bytes in pages.take(1)) {
                 val bmp = Images.decodeSampled(bytes, 2000) ?: continue
                 val result = recognizer.process(InputImage.fromBitmap(bmp, 0)).await()
                 sb.append(result.text).append('\n')

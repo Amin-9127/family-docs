@@ -39,21 +39,21 @@ class Capture(val scan: () -> Unit, val importPdf: () -> Unit, val importPhotos:
 
 /** Google document scanner + PDF import. Pages land in vm.pendingPages, then [onReady] runs. */
 @Composable
-fun rememberCapture(vm: AppViewModel, onReady: () -> Unit): Capture {
+fun rememberCapture(vm: AppViewModel, append: Boolean = false, onReady: () -> Unit): Capture {
     val ctx = LocalContext.current
     val ready by rememberUpdatedState(onReady)
     val scanLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { res ->
         if (res.resultCode == Activity.RESULT_OK) {
             val result = GmsDocumentScanningResult.fromActivityResultIntent(res.data)
             val uris: List<Uri> = result?.pages?.map { it.imageUri } ?: emptyList()
-            if (uris.isNotEmpty()) vm.loadPendingFromUris(uris) { ready() }
+            if (uris.isNotEmpty()) vm.loadPendingFromUris(uris, append) { ready() }
         }
     }
     val pdfLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) vm.loadPendingFromPdf(uri) { ready() }
+        if (uri != null) vm.loadPendingFromPdf(uri, append) { ready() }
     }
     val photoLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { uris ->
-        if (uris.isNotEmpty()) vm.loadPendingFromPhotos(uris) { ready() }
+        if (uris.isNotEmpty()) vm.loadPendingFromPhotos(uris, append) { ready() }
     }
     return Capture(
         scan = {

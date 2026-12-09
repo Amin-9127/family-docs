@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.aminx.familydocs.R
 import com.aminx.familydocs.data.AppData
+import com.aminx.familydocs.data.DocTypes
+import com.aminx.familydocs.ui.SectionTitle
 import com.aminx.familydocs.ui.AppViewModel
 import com.aminx.familydocs.ui.Avatar
 import com.aminx.familydocs.ui.CaptureDialog
@@ -66,7 +68,11 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
     var countryFilter by rememberSaveable { mutableStateOf<String?>(null) }
     val countries = allDocs.map { it.country }.distinct()
         .sortedWith(compareBy({ it.isBlank() }, { it != person.primaryCountry }, { it }))
-    val docs = if (countryFilter == null) allDocs else allDocs.filter { it.country == countryFilter }
+    val filtered = if (countryFilter == null) allDocs else allDocs.filter { it.country == countryFilter }
+    val docs = filtered.filter { it.type != DocTypes.OLD_PASSPORT }
+    val oldPassports = filtered.filter { it.type == DocTypes.OLD_PASSPORT }.sortedByDescending { it.createdAt }
+    var oldCapture by remember { mutableStateOf(false) }
+    val oldCap = rememberCapture(vm) { nav.navigate(Routes.form(personId = personId, type = DocTypes.OLD_PASSPORT)) }
 
     Scaffold(
         containerColor = fd.bg,
@@ -132,9 +138,21 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
                 Text(stringResource(R.string.empty_docs), color = fd.muted, modifier = Modifier.padding(8.dp))
             }
             items(docs, key = { it.id }) { d -> DocRow(data, d, showPerson = false) { nav.navigate(Routes.doc(d.id)) } }
+            item {
+                SectionTitle(stringResource(R.string.old_passports) + " (${oldPassports.size})", Modifier.padding(top = 8.dp)) {
+                    TextButton(onClick = { oldCapture = true }) { Text("+ " + stringResource(R.string.add), fontWeight = FontWeight.Bold) }
+                }
+            }
+            if (oldPassports.isEmpty()) item {
+                Text(stringResource(R.string.old_passports_empty), color = fd.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp))
+            }
+            items(oldPassports, key = { it.id }) { d -> DocRow(data, d, showPerson = false) { nav.navigate(Routes.doc(d.id)) } }
         }
     }
 
+    if (oldCapture) CaptureDialog(oldCap, onManual = {
+        vm.startManual(); nav.navigate(Routes.form(personId = personId, manual = true, type = DocTypes.OLD_PASSPORT))
+    }) { oldCapture = false }
     if (capture) CaptureDialog(cap, onManual = { vm.startManual(); nav.navigate(Routes.form(personId = personId, manual = true)) }) { capture = false }
     if (edit) PersonDialog(data, person, onDismiss = { edit = false }) { n, r, c -> edit = false; vm.updatePerson(person.id, n, r, c) }
     if (delete) AlertDialog(

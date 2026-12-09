@@ -70,13 +70,20 @@ import com.aminx.familydocs.ui.BytesImage
 import com.aminx.familydocs.ui.FdCard
 import com.aminx.familydocs.ui.Routes
 import com.aminx.familydocs.ui.formatDate
+import com.aminx.familydocs.ui.rememberCapture
+import com.aminx.familydocs.ui.CaptureDialog
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.outlined.AddAPhoto
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.Surface
 import com.aminx.familydocs.ui.CountryField
 import com.aminx.familydocs.ui.countryLabel
 import com.aminx.familydocs.ui.theme.LocalFd
 import java.time.LocalDate
 
 @Composable
-fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String?, presetPerson: String?, renewOf: String?, manual: Boolean = false) {
+fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String?, presetPerson: String?, renewOf: String?, manual: Boolean = false, presetType: String? = null) {
     val fd = LocalFd.current
     val ctx = LocalContext.current
     val existing = data.doc(docId)
@@ -85,7 +92,10 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
     val pages = vm.pendingPages
 
     var personId by remember { mutableStateOf(existing?.personId ?: renewing?.personId ?: presetPerson ?: data.persons.firstOrNull()?.id) }
-    var type by remember { mutableStateOf(existing?.type ?: renewing?.type ?: "passport") }
+    var type by remember { mutableStateOf(existing?.type ?: renewing?.type ?: presetType ?: "passport") }
+    val isOldPassport = type == DocTypes.OLD_PASSPORT
+    var addMore by remember { mutableStateOf(false) }
+    val more = rememberCapture(vm, append = true) { }
     var number by remember { mutableStateOf(existing?.number ?: renewing?.number ?: "") }
     var expiry by remember { mutableStateOf(existing?.expiry) }
     var country by remember {
@@ -100,14 +110,15 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
     var error by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(Unit) {
-        if (isNew) {
-            if (pages.isEmpty()) {
-                if (!manual) nav.popBackStack()
-                return@LaunchedEffect
-            }
-            suggestion = vm.ocr(pages)
-            reading = false
-        }
+        if (isNew && pages.isEmpty() && !manual) nav.popBackStack()
+    }
+    val firstPage = pages.firstOrNull()
+    LaunchedEffect(firstPage) {
+        if (!isNew) return@LaunchedEffect
+        if (firstPage == null) { reading = false; suggestion = null; return@LaunchedEffect }
+        reading = true
+        suggestion = vm.ocr(listOf(firstPage))
+        reading = false
     }
 
     Scaffold(
@@ -127,13 +138,41 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
             if (isNew && pages.isEmpty()) {
                 Text(stringResource(R.string.manual_hint), color = fd.muted, fontSize = 13.sp)
             }
-            if (isNew && pages.isNotEmpty()) {
+            if (isNew) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    itemsIndexed(pages) { _, bytes ->
-                        BytesImage(bytes, 500, Modifier.size(110.dp, 140.dp).clip(RoundedCornerShape(14.dp)).background(fd.surface2), ContentScale.Crop)
+                    itemsIndexed(pages) { i, bytes ->
+                        Box(Modifier.size(110.dp, 140.dp).clip(RoundedCornerShape(14.dp)).background(fd.surface2)
+                            .clickable(enabled = i > 0) { vm.movePendingFirst(i) }) {
+                            BytesImage(bytes, 500, Modifier.fillMaxSize(), ContentScale.Crop)
+                            IconButton(
+                                onClick = { vm.removePending(i) },
+                                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(30.dp)
+                                    .clip(RoundedCornerShape(10.dp)).background(fd.bg.copy(alpha = 0.75f))
+                            ) { Icon(Icons.Outlined.Close, stringResource(R.string.delete_page), tint = fd.ink, modifier = Modifier.size(16.dp)) }
+                            Text(
+                                if (i == 0) stringResource(R.string.page_first) else "${i + 1}",
+                                color = if (i == 0) fd.onAccent else fd.ink, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).clip(RoundedCornerShape(8.dp))
+                                    .background(if (i == 0) fd.accent else fd.bg.copy(alpha = 0.75f)).padding(horizontal = 7.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                    item {
+                        Surface(
+                            onClick = { addMore = true }, shape = RoundedCornerShape(14.dp), color = fd.surface,
+                            border = BorderStroke(1.dp, fd.accent.copy(alpha = 0.5f)), modifier = Modifier.size(110.dp, 140.dp)
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                Icon(Icons.Outlined.AddAPhoto, null, tint = fd.accent)
+                                Spacer(Modifier.height(6.dp))
+                                Text(stringResource(R.string.add_page), color = fd.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
                     }
                 }
-                Text(stringResource(R.string.pages_scanned, pages.size), color = fd.muted, fontSize = 12.sp)
+                if (pages.isNotEmpty()) Text(stringResource(R.string.pages_hint, pages.size), color = fd.muted, fontSize = 12.sp)
+            }
+            if (isNew && pages.isNotEmpty() && !isOldPassport) {
 
                 FdCard {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -214,7 +253,8 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
                 modifier = Modifier.fillMaxWidth()
             )
 
-            FdCard {
+            if (isOldPassport) Text(stringResource(R.string.old_passport_hint), color = fd.muted, fontSize = 13.sp)
+            if (!isOldPassport) FdCard {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.has_expiry), color = fd.ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -254,12 +294,12 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
                     val pid = personId
                     when {
                         pid == null -> error = R.string.err_pick_person
-                        hasExpiry && expiry == null -> error = R.string.err_pick_expiry
-                        isNew -> vm.saveNewDoc(pid, type, number, if (hasExpiry) expiry else null, reminders, renewOf, country) { id ->
+                        !isOldPassport && hasExpiry && expiry == null -> error = R.string.err_pick_expiry
+                        isNew -> vm.saveNewDoc(pid, type, number, if (hasExpiry && !isOldPassport) expiry else null, reminders, renewOf, country) { id ->
                             nav.navigate(Routes.doc(id)) { popUpTo(Routes.MAIN) }
                         }
                         else -> {
-                            vm.updateDoc(existing!!.id, pid, type, number, if (hasExpiry) expiry else null, country)
+                            vm.updateDoc(existing!!.id, pid, type, number, if (hasExpiry && !isOldPassport) expiry else null, country)
                             nav.popBackStack()
                         }
                     }
@@ -288,5 +328,6 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
             dismissButton = { TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.cancel)) } }
         ) { DatePicker(state = state) }
     }
+    if (addMore) CaptureDialog(more) { addMore = false }
     if (showDays) DaysDialog(reminders, onDismiss = { showDays = false }) { reminders = it; showDays = false }
 }

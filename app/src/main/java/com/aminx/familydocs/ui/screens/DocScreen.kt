@@ -192,7 +192,7 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
                     if (!doc.archived) {
                         ActionButton(Icons.Outlined.Edit, stringResource(R.string.edit_details)) { nav.navigate(Routes.form(docId = doc.id)) }
                         ActionButton(Icons.Outlined.AddAPhoto, stringResource(R.string.add_pages)) { addPagesDialog = true }
-                        ActionButton(Icons.Outlined.Autorenew, stringResource(R.string.renew)) { renewDialog = true }
+                        if (doc.type != com.aminx.familydocs.data.DocTypes.OLD_PASSPORT) ActionButton(Icons.Outlined.Autorenew, stringResource(R.string.renew)) { renewDialog = true }
                         if (doc.expiry != null) ActionButton(Icons.Outlined.CalendarMonth, stringResource(R.string.add_to_calendar)) {
                             try {
                                 vm.externalActivity = true

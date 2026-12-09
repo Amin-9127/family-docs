@@ -60,27 +60,40 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun unlock() { locked = false }
 
     // ---------- Pending scan ----------
-    fun loadPendingFromUris(uris: List<Uri>, then: () -> Unit) = viewModelScope.launch {
+    fun loadPendingFromUris(uris: List<Uri>, append: Boolean, then: () -> Unit) = viewModelScope.launch {
         busy = true
-        pendingPages = withContext(Dispatchers.IO) { uris.mapNotNull { Images.readUri(ctx, it) } }
+        val new = withContext(Dispatchers.IO) { uris.mapNotNull { Images.readUri(ctx, it) } }
+        pendingPages = if (append) pendingPages + new else new
         busy = false
-        if (pendingPages.isNotEmpty()) then()
+        if (new.isNotEmpty()) then()
     }
 
-    fun loadPendingFromPhotos(uris: List<Uri>, then: () -> Unit) = viewModelScope.launch {
+    fun removePending(index: Int) {
+        pendingPages = pendingPages.filterIndexed { i, _ -> i != index }
+    }
+
+    /** Moves a page to position 1, the page auto-read uses. */
+    fun movePendingFirst(index: Int) {
+        val p = pendingPages.getOrNull(index) ?: return
+        pendingPages = listOf(p) + pendingPages.filterIndexed { i, _ -> i != index }
+    }
+
+    fun loadPendingFromPhotos(uris: List<Uri>, append: Boolean, then: () -> Unit) = viewModelScope.launch {
         busy = true
-        pendingPages = withContext(Dispatchers.IO) { uris.mapNotNull { runCatching { Images.normalizePhoto(ctx, it) }.getOrNull() } }
+        val new = withContext(Dispatchers.IO) { uris.mapNotNull { runCatching { Images.normalizePhoto(ctx, it) }.getOrNull() } }
+        pendingPages = if (append) pendingPages + new else new
         busy = false
-        if (pendingPages.isNotEmpty()) then() else toast(R.string.err_import_photo)
+        if (new.isNotEmpty()) then() else toast(R.string.err_import_photo)
     }
 
     fun startManual() { pendingPages = emptyList() }
 
-    fun loadPendingFromPdf(uri: Uri, then: () -> Unit) = viewModelScope.launch {
+    fun loadPendingFromPdf(uri: Uri, append: Boolean, then: () -> Unit) = viewModelScope.launch {
         busy = true
-        pendingPages = withContext(Dispatchers.IO) { runCatching { Images.pdfToJpegs(ctx, uri) }.getOrDefault(emptyList()) }
+        val new = withContext(Dispatchers.IO) { runCatching { Images.pdfToJpegs(ctx, uri) }.getOrDefault(emptyList()) }
+        pendingPages = if (append) pendingPages + new else new
         busy = false
-        if (pendingPages.isNotEmpty()) then() else toast(R.string.err_import)
+        if (new.isNotEmpty()) then() else toast(R.string.err_import)
     }
 
     suspend fun ocr(pages: List<ByteArray>): Ocr.Suggestion? =

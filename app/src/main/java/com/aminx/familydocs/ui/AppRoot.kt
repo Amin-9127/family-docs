@@ -37,8 +37,8 @@ object Routes {
     fun person(id: String) = "person/$id"
     fun doc(id: String) = "doc/$id"
     fun show(id: String) = "show/$id"
-    fun form(docId: String? = null, personId: String? = null, renewOf: String? = null, manual: Boolean = false): String =
-        "form?docId=${docId ?: ""}&personId=${personId ?: ""}&renewOf=${renewOf ?: ""}&manual=${if (manual) "1" else ""}"
+    fun form(docId: String? = null, personId: String? = null, renewOf: String? = null, manual: Boolean = false, type: String? = null): String =
+        "form?docId=${docId ?: ""}&personId=${personId ?: ""}&renewOf=${renewOf ?: ""}&manual=${if (manual) "1" else ""}&type=${type ?: ""}"
     const val SECURITY = "security"
     const val TYPES = "types"
 }
@@ -76,12 +76,13 @@ private fun AppNav(vm: AppViewModel) {
         composable("doc/{id}") { e -> DocScreen(vm, data, nav, e.arguments?.getString("id") ?: "") }
         composable("show/{id}") { e -> QuickShowScreen(data, e.arguments?.getString("id") ?: "") { nav.popBackStack() } }
         composable(
-            "form?docId={docId}&personId={personId}&renewOf={renewOf}&manual={manual}",
+            "form?docId={docId}&personId={personId}&renewOf={renewOf}&manual={manual}&type={type}",
             arguments = listOf(
                 navArgument("docId") { type = NavType.StringType; defaultValue = "" },
                 navArgument("personId") { type = NavType.StringType; defaultValue = "" },
                 navArgument("renewOf") { type = NavType.StringType; defaultValue = "" },
-                navArgument("manual") { type = NavType.StringType; defaultValue = "" }
+                navArgument("manual") { type = NavType.StringType; defaultValue = "" },
+                navArgument("type") { type = NavType.StringType; defaultValue = "" }
             )
         ) { e ->
             val a = e.arguments
@@ -90,7 +91,8 @@ private fun AppNav(vm: AppViewModel) {
                 docId = a?.getString("docId")?.takeIf { it.isNotBlank() },
                 presetPerson = a?.getString("personId")?.takeIf { it.isNotBlank() },
                 renewOf = a?.getString("renewOf")?.takeIf { it.isNotBlank() },
-                manual = a?.getString("manual") == "1"
+                manual = a?.getString("manual") == "1",
+                presetType = a?.getString("type")?.takeIf { it.isNotBlank() }
             )
         }
         composable(Routes.SECURITY) { SecurityScreen(vm) { nav.popBackStack() } }

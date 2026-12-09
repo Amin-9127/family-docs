@@ -4,8 +4,11 @@ import android.content.Context
 import com.aminx.familydocs.R
 
 object DocTypes {
+    const val OLD_PASSPORT = "old_passport"
+
     val builtIn: List<Pair<String, Int>> = listOf(
         "passport" to R.string.type_passport,
+        OLD_PASSPORT to R.string.type_old_passport,
         "qid" to R.string.type_qid,
         "residence" to R.string.type_residence,
         "licence" to R.string.type_licence,
