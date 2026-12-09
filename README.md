@@ -9,5 +9,5 @@ Android app to keep the family's documents (passports, Qatar IDs, licences, visa
 - Encrypted `.fdbak` backup & restore, home-screen widget, calendar export, renewal history, custom document types
 
 ## Get the APK
-Every push to `main` builds a signed APK in **Actions → latest run → Artifacts → FamilyDocs-apk**.
+Every push to `main` builds a signed APK and publishes it under **Releases** (latest: https://github.com/Amin-9127/family-docs/releases/latest).
 All builds use the same signing key, so updates install over the previous version.
