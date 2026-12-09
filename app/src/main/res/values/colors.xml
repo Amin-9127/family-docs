@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fd_bg">#0B1220</color>
+    <color name="fd_gold">#E8B54D</color>
+    <color name="fd_navy">#1B2A4E</color>
+    <color name="fd_ink">#F3F5FA</color>
+    <color name="fd_muted">#94A0BA</color>
+</resources>

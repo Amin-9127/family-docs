@@ -1,0 +1,274 @@
+package com.aminx.familydocs.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.aminx.familydocs.R
+import com.aminx.familydocs.data.AppData
+import com.aminx.familydocs.data.DocTypes
+import com.aminx.familydocs.scan.Ocr
+import com.aminx.familydocs.ui.AppViewModel
+import com.aminx.familydocs.ui.BytesImage
+import com.aminx.familydocs.ui.FdCard
+import com.aminx.familydocs.ui.Routes
+import com.aminx.familydocs.ui.formatDate
+import com.aminx.familydocs.ui.theme.LocalFd
+import java.time.LocalDate
+
+@Composable
+fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String?, presetPerson: String?, renewOf: String?) {
+    val fd = LocalFd.current
+    val ctx = LocalContext.current
+    val existing = data.doc(docId)
+    val renewing = data.doc(renewOf)
+    val isNew = existing == null
+    val pages = vm.pendingPages
+
+    var personId by remember { mutableStateOf(existing?.personId ?: renewing?.personId ?: presetPerson ?: data.persons.firstOrNull()?.id) }
+    var type by remember { mutableStateOf(existing?.type ?: renewing?.type ?: "passport") }
+    var number by remember { mutableStateOf(existing?.number ?: renewing?.number ?: "") }
+    var expiry by remember { mutableStateOf(existing?.expiry) }
+    var hasExpiry by remember { mutableStateOf(existing?.let { it.expiry != null } ?: true) }
+    var reminders by remember { mutableStateOf(renewing?.reminderDays ?: vm.prefs.defaultReminders) }
+    var suggestion by remember { mutableStateOf<Ocr.Suggestion?>(null) }
+    var reading by remember { mutableStateOf(isNew) }
+    var showPicker by remember { mutableStateOf(false) }
+    var showDays by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(Unit) {
+        if (isNew) {
+            if (pages.isEmpty()) { nav.popBackStack(); return@LaunchedEffect }
+            suggestion = vm.ocr(pages)
+            reading = false
+        }
+    }
+
+    Scaffold(
+        containerColor = fd.bg,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(if (!isNew) R.string.edit_details else if (renewing != null) R.string.renew else R.string.new_document)) },
+                navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = fd.bg)
+            )
+        }
+    ) { pad ->
+        Column(
+            Modifier.padding(pad).fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            if (isNew) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    itemsIndexed(pages) { _, bytes ->
+                        BytesImage(bytes, 500, Modifier.size(110.dp, 140.dp).clip(RoundedCornerShape(14.dp)).background(fd.surface2), ContentScale.Crop)
+                    }
+                }
+                Text(stringResource(R.string.pages_scanned, pages.size), color = fd.muted, fontSize = 12.sp)
+
+                FdCard {
+                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.AutoAwesome, null, tint = fd.accent)
+                        Spacer(Modifier.width(12.dp))
+                        val s = suggestion
+                        when {
+                            reading -> {
+                                Text(stringResource(R.string.auto_reading), color = fd.muted, modifier = Modifier.weight(1f))
+                                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                            }
+                            s == null || (s.expiry == null && s.number == null) ->
+                                Text(stringResource(R.string.auto_none), color = fd.muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            else -> {
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.auto_found), color = fd.ink, fontWeight = FontWeight.Bold)
+                                    s.expiry?.let { Text(stringResource(R.string.expiry_date) + ": " + formatDate(it), color = fd.muted, fontSize = 13.sp) }
+                                    s.number?.let { Text(stringResource(R.string.doc_number) + ": " + it, color = fd.muted, fontSize = 13.sp) }
+                                }
+                                TextButton(onClick = {
+                                    s.expiry?.let { expiry = it; hasExpiry = true }
+                                    s.number?.let { number = it }
+                                    suggestion = null
+                                }) { Text(stringResource(R.string.confirm), fontWeight = FontWeight.Bold) }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Person
+            var personOpen by remember { mutableStateOf(false) }
+            ExposedDropdownMenuBox(expanded = personOpen, onExpandedChange = { personOpen = it }) {
+                OutlinedTextField(
+                    value = data.person(personId)?.fullName ?: "", onValueChange = {}, readOnly = true,
+                    label = { Text(stringResource(R.string.person)) },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(personOpen) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                )
+                ExposedDropdownMenu(expanded = personOpen, onDismissRequest = { personOpen = false }) {
+                    data.persons.forEach { p ->
+                        DropdownMenuItem(text = { Text(p.fullName) }, onClick = { personId = p.id; personOpen = false })
+                    }
+                }
+            }
+
+            // Type
+            var typeOpen by remember { mutableStateOf(false) }
+            val types = DocTypes.available(ctx, data, type)
+            ExposedDropdownMenuBox(expanded = typeOpen, onExpandedChange = { typeOpen = it }) {
+                OutlinedTextField(
+                    value = DocTypes.name(ctx, data, type), onValueChange = {}, readOnly = true,
+                    label = { Text(stringResource(R.string.doc_type)) },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(typeOpen) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                )
+                ExposedDropdownMenu(expanded = typeOpen, onDismissRequest = { typeOpen = false }) {
+                    types.forEach { (key, name) ->
+                        DropdownMenuItem(text = { Text(name) }, onClick = { type = key; typeOpen = false })
+                    }
+                    DropdownMenuItem(
+                        text = { Text("+ " + stringResource(R.string.manage_types), color = fd.accent) },
+                        onClick = { typeOpen = false; nav.navigate(Routes.TYPES) }
+                    )
+                }
+            }
+
+            OutlinedTextField(
+                number, { number = it }, label = { Text(stringResource(R.string.doc_number)) }, singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            FdCard {
+                Column(Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.has_expiry), color = fd.ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Switch(checked = hasExpiry, onCheckedChange = { hasExpiry = it })
+                    }
+                    if (hasExpiry) {
+                        Spacer(Modifier.height(8.dp))
+                        Button(onClick = { showPicker = true }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Outlined.CalendarMonth, null)
+                            Spacer(Modifier.width(8.dp))
+                            Text(if (expiry == null) stringResource(R.string.pick_expiry) else formatDate(expiry))
+                        }
+                        if (isNew) {
+                            Spacer(Modifier.height(12.dp))
+                            Text(stringResource(R.string.reminders), color = fd.ink, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(6.dp))
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                reminders.forEach { d ->
+                                    InputChip(
+                                        selected = true, onClick = { reminders = reminders - d },
+                                        label = { Text(stringResource(R.string.n_days_before, d)) },
+                                        trailingIcon = { Text("×", fontWeight = FontWeight.Bold) },
+                                        colors = InputChipDefaults.inputChipColors(selectedContainerColor = fd.accent.copy(alpha = 0.18f), selectedLabelColor = fd.accent)
+                                    )
+                                }
+                                InputChip(selected = false, onClick = { showDays = true }, label = { Text("+ " + stringResource(R.string.add)) })
+                            }
+                        }
+                    }
+                }
+            }
+
+            error?.let { Text(stringResource(it), color = fd.red) }
+
+            Button(
+                onClick = {
+                    val pid = personId
+                    when {
+                        pid == null -> error = R.string.err_pick_person
+                        hasExpiry && expiry == null -> error = R.string.err_pick_expiry
+                        isNew -> vm.saveNewDoc(pid, type, number, if (hasExpiry) expiry else null, reminders, renewOf) { id ->
+                            nav.navigate(Routes.doc(id)) { popUpTo(Routes.MAIN) }
+                        }
+                        else -> {
+                            vm.updateDoc(existing!!.id, pid, type, number, if (hasExpiry) expiry else null)
+                            nav.popBackStack()
+                        }
+                    }
+                },
+                enabled = !vm.busy,
+                modifier = Modifier.fillMaxWidth().height(54.dp)
+            ) { Text(stringResource(R.string.save), fontWeight = FontWeight.Bold) }
+            Spacer(Modifier.height(24.dp))
+        }
+        if (vm.busy) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+    }
+
+    if (showPicker) {
+        val state = rememberDatePickerState(
+            initialSelectedDateMillis = (expiry ?: LocalDate.now().plusYears(1)).toEpochDay() * 86_400_000L,
+            yearRange = 1950..2100
+        )
+        DatePickerDialog(
+            onDismissRequest = { showPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let { expiry = LocalDate.ofEpochDay(it / 86_400_000L) }
+                    showPicker = false
+                }) { Text(stringResource(R.string.ok)) }
+            },
+            dismissButton = { TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.cancel)) } }
+        ) { DatePicker(state = state) }
+    }
+    if (showDays) DaysDialog(reminders, onDismiss = { showDays = false }) { reminders = it; showDays = false }
+}

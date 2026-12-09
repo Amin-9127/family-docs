@@ -1,0 +1,13 @@
+# Family Docs
+
+Android app to keep the family's documents (passports, Qatar IDs, licences, visas…) encrypted on the phone as PDFs, with expiry reminders and flexible sharing.
+
+- Kotlin + Jetpack Compose, Midnight gold theme (dark/light), English + Arabic (RTL)
+- Google ML Kit document scanner, on-device OCR for expiry date / passport number
+- AES-256 encryption with Android Keystore; fingerprint / PIN / password lock, optional two-method unlock
+- Share one document, a ZIP, merged PDF per person, or one PDF of a selection
+- Encrypted `.fdbak` backup & restore, home-screen widget, calendar export, renewal history, custom document types
+
+## Get the APK
+Every push to `main` builds a signed APK in **Actions → latest run → Artifacts → FamilyDocs-apk**.
+All builds use the same signing key, so updates install over the previous version.

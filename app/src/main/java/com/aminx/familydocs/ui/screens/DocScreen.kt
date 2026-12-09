@@ -1,0 +1,252 @@
+package com.aminx.familydocs.ui.screens
+
+import android.content.ActivityNotFoundException
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.AddAPhoto
+import androidx.compose.material.icons.outlined.Autorenew
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.aminx.familydocs.R
+import com.aminx.familydocs.data.AppData
+import com.aminx.familydocs.ui.AppViewModel
+import com.aminx.familydocs.ui.FdCard
+import com.aminx.familydocs.ui.PageImage
+import com.aminx.familydocs.ui.Routes
+import com.aminx.familydocs.ui.SectionTitle
+import com.aminx.familydocs.ui.StatusChip
+import com.aminx.familydocs.ui.calendarIntent
+import com.aminx.familydocs.ui.formatDate
+import com.aminx.familydocs.ui.rememberCapture
+import com.aminx.familydocs.ui.theme.LocalFd
+import com.aminx.familydocs.ui.typeName
+
+@Composable
+fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String) {
+    val fd = LocalFd.current
+    val ctx = LocalContext.current
+    val doc = data.doc(docId) ?: com.aminx.familydocs.data.Vault.data.value.doc(docId)
+    LaunchedEffect(doc) { if (doc == null && nav.currentDestination?.route == "doc/{id}") nav.popBackStack() }
+    if (doc == null) return
+    val person = data.person(doc.personId)
+    var confirmDelete by remember { mutableStateOf(false) }
+    var pageToDelete by remember { mutableStateOf<String?>(null) }
+    var addDay by remember { mutableStateOf(false) }
+    val addPages = rememberCapture(vm) { vm.appendPendingPages(doc.id) }
+    val renew = rememberCapture(vm) { nav.navigate(Routes.form(personId = doc.personId, renewOf = doc.id)) }
+    val tName = typeName(data, doc.type)
+    val calTitle = stringResource(R.string.calendar_title, tName, person?.fullName ?: "")
+    val calDesc = stringResource(R.string.calendar_desc)
+
+    Scaffold(
+        containerColor = fd.bg,
+        topBar = {
+            TopAppBar(
+                title = { Text(tName, maxLines = 1) },
+                navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
+                actions = {
+                    if (doc.pages.isNotEmpty()) IconButton(onClick = { nav.navigate(Routes.show(doc.id)) }) { Icon(Icons.Outlined.Fullscreen, stringResource(R.string.quick_show)) }
+                    IconButton(onClick = { vm.shareDoc(doc) }) { Icon(Icons.Outlined.Share, stringResource(R.string.share_pdf)) }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = fd.bg)
+            )
+        }
+    ) { pad ->
+        LazyColumn(
+            Modifier.padding(pad).fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 40.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            if (doc.archived) item {
+                Text(
+                    stringResource(R.string.archived_banner), color = fd.amber, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(fd.amberBg).padding(12.dp)
+                )
+            }
+            if (doc.pages.isNotEmpty()) item {
+                val pager = rememberPagerState { doc.pages.size }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    HorizontalPager(state = pager, pageSpacing = 12.dp, modifier = Modifier.fillMaxWidth().height(260.dp)) { i ->
+                        Box(
+                            Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).background(fd.surface2)
+                                .clickable { nav.navigate(Routes.show(doc.id)) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            PageImage(doc.pages[i], 1400, Modifier.fillMaxSize().padding(8.dp))
+                            if (!doc.archived && doc.pages.size > 1) {
+                                IconButton(
+                                    onClick = { pageToDelete = doc.pages[i] },
+                                    modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(36.dp)
+                                        .clip(RoundedCornerShape(10.dp)).background(fd.bg.copy(alpha = 0.7f))
+                                ) { Icon(Icons.Outlined.Delete, stringResource(R.string.delete_page), tint = fd.ink, modifier = Modifier.size(18.dp)) }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(stringResource(R.string.page_of, pager.currentPage + 1, doc.pages.size), color = fd.muted, fontSize = 12.sp)
+                }
+            }
+            item {
+                FdCard {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        InfoRow(stringResource(R.string.person), person?.fullName ?: "—")
+                        InfoRow(stringResource(R.string.doc_type), tName)
+                        InfoRow(stringResource(R.string.doc_number), doc.number.ifBlank { "—" })
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.expiry_date), color = fd.muted, fontSize = 13.sp, modifier = Modifier.width(120.dp))
+                            Text(formatDate(doc.expiry), color = fd.ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            if (doc.expiry != null) StatusChip(doc.expiry)
+                        }
+                        InfoRow(stringResource(R.string.pages), "${doc.pages.size}")
+                    }
+                }
+            }
+            if (!doc.archived && doc.expiry != null) item {
+                FdCard {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(stringResource(R.string.reminders), color = fd.ink, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.reminders_tap_remove), color = fd.muted, fontSize = 12.sp)
+                        Spacer(Modifier.height(8.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            doc.reminderDays.forEach { d ->
+                                InputChip(
+                                    selected = true, onClick = { vm.setReminders(doc.id, doc.reminderDays - d) },
+                                    label = { Text(stringResource(R.string.n_days_before, d)) },
+                                    trailingIcon = { Text("×", fontWeight = FontWeight.Bold) },
+                                    colors = InputChipDefaults.inputChipColors(selectedContainerColor = fd.accent.copy(alpha = 0.18f), selectedLabelColor = fd.accent)
+                                )
+                            }
+                            InputChip(selected = false, onClick = { addDay = true }, label = { Text("+ " + stringResource(R.string.add)) })
+                        }
+                    }
+                }
+            }
+            item {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (!doc.archived) {
+                        ActionButton(Icons.Outlined.Edit, stringResource(R.string.edit_details)) { nav.navigate(Routes.form(docId = doc.id)) }
+                        ActionButton(Icons.Outlined.AddAPhoto, stringResource(R.string.add_pages)) { addPages.scan() }
+                        ActionButton(Icons.Outlined.Autorenew, stringResource(R.string.renew)) { renew.scan() }
+                        if (doc.expiry != null) ActionButton(Icons.Outlined.CalendarMonth, stringResource(R.string.add_to_calendar)) {
+                            try {
+                                vm.externalActivity = true
+                                ctx.startActivity(calendarIntent(calTitle, calDesc, doc.expiry))
+                            } catch (e: ActivityNotFoundException) {
+                                vm.externalActivity = false
+                                vm.toast(R.string.err_no_calendar)
+                            }
+                        }
+                    }
+                    ActionButton(Icons.Outlined.Share, stringResource(R.string.share_pdf)) { vm.shareDoc(doc) }
+                    ActionButton(Icons.Outlined.Delete, stringResource(R.string.delete)) { confirmDelete = true }
+                }
+            }
+            val history = data.history(doc)
+            if (history.isNotEmpty()) {
+                item { SectionTitle(stringResource(R.string.history)) }
+                history.forEach { h ->
+                    item(key = h.id) {
+                        FdCard(onClick = { nav.navigate(Routes.doc(h.id)) }) {
+                            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Outlined.History, null, tint = fd.muted)
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(h.number.ifBlank { tName }, color = fd.ink, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.expired_on, formatDate(h.expiry)), color = fd.muted, fontSize = 12.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (vm.busy) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { androidx.compose.material3.CircularProgressIndicator() }
+
+    if (confirmDelete) AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text(stringResource(R.string.delete_doc_q)) },
+        text = { Text(stringResource(R.string.delete_doc_msg)) },
+        confirmButton = { TextButton(onClick = { confirmDelete = false; vm.deleteDoc(doc.id) }) { Text(stringResource(R.string.delete), color = fd.red) } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } }
+    )
+    pageToDelete?.let { pid ->
+        AlertDialog(
+            onDismissRequest = { pageToDelete = null },
+            title = { Text(stringResource(R.string.delete_page)) },
+            confirmButton = { TextButton(onClick = { pageToDelete = null; vm.deletePage(doc.id, pid) }) { Text(stringResource(R.string.delete), color = fd.red) } },
+            dismissButton = { TextButton(onClick = { pageToDelete = null }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
+    if (addDay) DaysDialog(doc.reminderDays, onDismiss = { addDay = false }) { addDay = false; vm.setReminders(doc.id, it) }
+}
+
+@Composable
+private fun InfoRow(label: String, value: String) {
+    val fd = LocalFd.current
+    Row {
+        Text(label, color = fd.muted, fontSize = 13.sp, modifier = Modifier.width(120.dp))
+        Text(value, color = fd.ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun ActionButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+    val fd = LocalFd.current
+    OutlinedButton(onClick = onClick, shape = RoundedCornerShape(14.dp)) {
+        Icon(icon, null, tint = fd.accent, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(label, color = fd.ink)
+    }
+}

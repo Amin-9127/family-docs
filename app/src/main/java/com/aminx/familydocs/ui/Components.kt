@@ -1,0 +1,358 @@
+package com.aminx.familydocs.ui
+
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.provider.CalendarContract
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.aminx.familydocs.R
+import com.aminx.familydocs.data.AppData
+import com.aminx.familydocs.data.Doc
+import com.aminx.familydocs.data.DocTypes
+import com.aminx.familydocs.data.Person
+import com.aminx.familydocs.data.Status
+import com.aminx.familydocs.data.Vault
+import com.aminx.familydocs.data.daysLeft
+import com.aminx.familydocs.data.initialsOf
+import com.aminx.familydocs.data.statusOf
+import com.aminx.familydocs.scan.Images
+import com.aminx.familydocs.ui.theme.AvatarColors
+import com.aminx.familydocs.ui.theme.LocalFd
+import com.aminx.familydocs.ui.theme.statusBg
+import com.aminx.familydocs.ui.theme.statusFg
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+fun Context.findActivity(): AppCompatActivity {
+    var c: Context = this
+    while (c is ContextWrapper) {
+        if (c is AppCompatActivity) return c
+        c = c.baseContext
+    }
+    throw IllegalStateException("No activity")
+}
+
+@Composable
+fun formatDate(date: LocalDate?): String {
+    if (date == null) return stringResource(R.string.no_expiry)
+    val locale = LocalConfiguration.current.locales[0]
+    return date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
+}
+
+@Composable
+fun daysText(expiry: LocalDate?): String {
+    val d = daysLeft(expiry) ?: return stringResource(R.string.no_expiry)
+    return when {
+        d < 0 -> stringResource(R.string.expired)
+        d == 0L -> stringResource(R.string.today)
+        d < 60 -> stringResource(R.string.days_left, d.toInt())
+        d < 730 -> stringResource(R.string.months_left, (d / 30).toInt())
+        else -> stringResource(R.string.years_left, (d / 365).toInt())
+    }
+}
+
+@Composable
+fun typeName(data: AppData, key: String): String = DocTypes.name(LocalContext.current, data, key)
+
+@Composable
+fun StatusChip(expiry: LocalDate?, text: String = daysText(expiry)) {
+    val fd = LocalFd.current
+    val s = statusOf(expiry)
+    Text(
+        text,
+        color = fd.statusFg(s),
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Bold,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(fd.statusBg(s))
+            .padding(horizontal = 9.dp, vertical = 4.dp)
+    )
+}
+
+@Composable
+fun Avatar(person: Person, size: Dp = 48.dp) {
+    val color = AvatarColors[person.colorIndex.mod(AvatarColors.size)]
+    Box(
+        Modifier
+            .size(size)
+            .clip(RoundedCornerShape(size / 3))
+            .background(color.copy(alpha = 0.16f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            initialsOf(person.fullName), color = color, fontWeight = FontWeight.ExtraBold,
+            fontSize = (size.value / 3).sp
+        )
+    }
+}
+
+@Composable
+fun FdCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
+    val fd = LocalFd.current
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = fd.surface,
+        border = BorderStroke(1.dp, fd.border),
+        onClick = onClick ?: {},
+        enabled = onClick != null
+    ) { content() }
+}
+
+@Composable
+fun PersonCard(data: AppData, person: Person, onClick: () -> Unit) {
+    val fd = LocalFd.current
+    val docs = data.activeDocs(person.id)
+    val next = docs.firstOrNull { it.expiry != null }
+    FdCard(onClick = onClick) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Avatar(person)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    person.fullName, color = fd.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                val sub = if (person.relation.isBlank()) stringResource(R.string.doc_count, docs.size)
+                else stringResource(R.string.person_sub, person.relation, docs.size)
+                Text(sub, color = fd.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                if (next != null) {
+                    StatusChip(next.expiry)
+                    Spacer(Modifier.height(5.dp))
+                    Text(formatDate(next.expiry), color = fd.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                } else {
+                    Text(stringResource(R.string.no_docs_short), color = fd.muted, fontSize = 12.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun DocRow(data: AppData, doc: Doc, showPerson: Boolean, onClick: () -> Unit) {
+    val fd = LocalFd.current
+    FdCard(onClick = onClick) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(52.dp, 64.dp).clip(RoundedCornerShape(10.dp)).background(fd.surface2),
+                contentAlignment = Alignment.Center
+            ) {
+                doc.pages.firstOrNull()?.let { PageImage(it, 300, Modifier.size(52.dp, 64.dp), ContentScale.Crop) }
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    typeName(data, doc.type), color = fd.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                val line = buildList {
+                    if (showPerson) data.person(doc.personId)?.fullName?.let { add(it) }
+                    if (doc.number.isNotBlank()) add(doc.number)
+                }.joinToString(" · ")
+                if (line.isNotBlank()) Text(line, color = fd.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(formatDate(doc.expiry), color = fd.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.width(10.dp))
+            if (doc.expiry != null) StatusChip(doc.expiry)
+        }
+    }
+}
+
+@Composable
+fun PageImage(pageId: String, maxDim: Int, modifier: Modifier, scale: ContentScale = ContentScale.Fit) {
+    val ctx = LocalContext.current
+    val fd = LocalFd.current
+    val bmp by produceState<ImageBitmap?>(null, pageId, maxDim) {
+        value = withContext(Dispatchers.IO) {
+            runCatching { Images.decodeSampled(Vault.readPage(ctx, pageId), maxDim)?.asImageBitmap() }.getOrNull()
+        }
+    }
+    val b = bmp
+    if (b != null) Image(b, null, modifier, contentScale = scale)
+    else Box(modifier.background(fd.surface2))
+}
+
+@Composable
+fun BytesImage(bytes: ByteArray, maxDim: Int, modifier: Modifier, scale: ContentScale = ContentScale.Fit) {
+    val fd = LocalFd.current
+    val bmp by produceState<ImageBitmap?>(null, bytes) {
+        value = withContext(Dispatchers.IO) { Images.decodeSampled(bytes, maxDim)?.asImageBitmap() }
+    }
+    val b = bmp
+    if (b != null) Image(b, null, modifier, contentScale = scale)
+    else Box(modifier.background(fd.surface2))
+}
+
+@Composable
+fun HeroCard(data: AppData) {
+    val fd = LocalFd.current
+    val active = data.docs.filter { !it.archived && it.expiry != null }
+    val attention = active.filter { statusOf(it.expiry) in setOf(Status.SOON, Status.URGENT, Status.EXPIRED) }
+        .sortedBy { it.expiry }
+    val fraction = if (active.isEmpty()) 0f else attention.size.toFloat() / active.size
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(26.dp))
+            .background(Brush.linearGradient(listOf(fd.heroStart, fd.heroEnd)))
+            .border(1.dp, fd.heroBorder, RoundedCornerShape(26.dp))
+    ) {
+        Canvas(Modifier.matchParentSize()) {
+            drawCircle(Color.White.copy(alpha = 0.06f), radius = 95.dp.toPx(), center = Offset(size.width, 0f), style = Stroke(1.dp.toPx()))
+            drawCircle(Color.White.copy(alpha = 0.06f), radius = 60.dp.toPx(), center = Offset(size.width, 0f), style = Stroke(1.dp.toPx()))
+        }
+        Column(Modifier.padding(20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(76.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.size(76.dp)) {
+                        val sw = 7.dp.toPx()
+                        val inset = sw / 2
+                        val arcSize = Size(size.width - sw, size.height - sw)
+                        drawArc(Color.White.copy(alpha = 0.16f), 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(sw))
+                        drawArc(fd.accent, -90f, 360f * fraction, false, Offset(inset, inset), arcSize, style = Stroke(sw, cap = StrokeCap.Round))
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("${attention.size}", color = fd.heroInk, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(R.string.of_total, active.size), color = fd.heroMuted, fontSize = 10.sp)
+                    }
+                }
+                Spacer(Modifier.width(16.dp))
+                Column {
+                    Text(
+                        if (attention.isEmpty()) stringResource(R.string.hero_all_good)
+                        else stringResource(R.string.hero_need_renewal, attention.size),
+                        color = fd.heroInk, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    val first = attention.firstOrNull()
+                    Text(
+                        if (first == null) stringResource(R.string.hero_all_good_sub)
+                        else stringResource(
+                            R.string.hero_next, data.person(first.personId)?.fullName ?: "",
+                            typeName(data, first.type), daysText(first.expiry)
+                        ),
+                        color = fd.heroMuted, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HeroStat(Modifier.weight(1f), "${data.persons.size}", stringResource(R.string.people))
+                HeroStat(Modifier.weight(1f), "${data.docs.count { !it.archived }}", stringResource(R.string.documents))
+                Row(
+                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.08f))
+                        .padding(horizontal = 10.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Outlined.Shield, null, tint = fd.accent, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.encrypted_on_device), color = fd.heroMuted, fontSize = 11.sp, lineHeight = 13.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroStat(modifier: Modifier, value: String, label: String) {
+    val fd = LocalFd.current
+    Column(
+        modifier.clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.08f))
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+    ) {
+        Text(value, color = fd.heroInk, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text(label, color = fd.heroMuted, fontSize = 11.sp)
+    }
+}
+
+@Composable
+fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
+    val fd = LocalFd.current
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, color = fd.ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+        trailing()
+    }
+}
+
+@Composable
+fun IconSquare(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, tint: Color, onClick: () -> Unit) {
+    val fd = LocalFd.current
+    Surface(
+        onClick = onClick, shape = RoundedCornerShape(14.dp), color = fd.surface,
+        border = BorderStroke(1.dp, fd.border), modifier = Modifier.size(44.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) { Icon(icon, desc, tint = tint, modifier = Modifier.size(22.dp)) }
+    }
+}
+
+@Composable
+fun Dot(color: Color, size: Dp = 8.dp) {
+    Box(Modifier.size(size).clip(CircleShape).background(color))
+}
+
+fun calendarIntent(title: String, description: String, date: LocalDate): Intent {
+    val start = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    return Intent(Intent.ACTION_INSERT)
+        .setData(CalendarContract.Events.CONTENT_URI)
+        .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
+        .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, start + 86_400_000L)
+        .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, true)
+        .putExtra(CalendarContract.Events.TITLE, title)
+        .putExtra(CalendarContract.Events.DESCRIPTION, description)
+}
