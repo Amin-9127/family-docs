@@ -3,12 +3,13 @@ package com.aminx.familydocs.scan
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import com.aminx.familydocs.data.Countries
 import kotlinx.coroutines.tasks.await
 import java.time.LocalDate
 
 /** Reads text on-device and suggests an expiry date and document number. */
 object Ocr {
-    data class Suggestion(val expiry: LocalDate?, val number: String?)
+    data class Suggestion(val expiry: LocalDate?, val number: String?, val country: String? = null)
 
     suspend fun analyze(pages: List<ByteArray>): Suggestion {
         val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
@@ -61,8 +62,11 @@ object Ocr {
         // 1) Machine readable zone (passports TD3, ID cards TD1)
         var mrzExp: LocalDate? = null
         var mrzNum: String? = null
+        var mrzCountry: String? = null
         val mrz = lines.map { it.replace(" ", "").uppercase() }.filter { l -> l.count { it == '<' } >= 3 && l.length >= 28 }
         for ((i, l) in mrz.withIndex()) {
+            if (mrzCountry == null && l.length >= 28 && (l[0] == 'P' || l[0] == 'I' || l[0] == 'A' || l[0] == 'C') &&
+                (i + 1 < mrz.size)) mrzCountry = Countries.fromAlpha3(l.substring(2, 5))
             if (l.length >= 40 && !l.startsWith("P<") && l.length >= 28) {
                 if (mrzNum == null) mrzNum = l.substring(0, 9).trim('<').takeIf { it.length >= 5 }
                 if (mrzExp == null && l.length >= 27) mrzExp = mrzDate(l.substring(21, 27))
@@ -97,6 +101,12 @@ object Ocr {
             ?: cands.map { it.date }.filter { it.isAfter(floor) }.maxOrNull()
 
         val number = mrzNum ?: reQid.find(text)?.groupValues?.get(1)
-        return Suggestion(mrzExp ?: printed, number)
+        val upper = text.uppercase()
+        val country = mrzCountry ?: when {
+            "QATAR" in upper || "قطر" in text -> "QA"
+            "ALGERI" in upper || "الجزائر" in text || "ALGÉRIE" in upper -> "DZ"
+            else -> null
+        }
+        return Suggestion(mrzExp ?: printed, number, country)
     }
 }

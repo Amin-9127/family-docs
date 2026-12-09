@@ -10,7 +10,8 @@ data class Person(
     val fullName: String,
     val relation: String,
     val colorIndex: Int,
-    val createdAt: Long
+    val createdAt: Long,
+    val primaryCountry: String = ""
 )
 
 data class Doc(
@@ -25,7 +26,8 @@ data class Doc(
     val archivedAt: Long? = null,
     val renewedFromId: String? = null,
     val createdAt: Long,
-    val notified: Set<String> = emptySet()
+    val notified: Set<String> = emptySet(),
+    val country: String = ""
 )
 
 data class CustomType(val key: String, val name: String)
@@ -65,6 +67,7 @@ data class AppData(
                 put(JSONObject().apply {
                     put("id", p.id); put("fullName", p.fullName); put("relation", p.relation)
                     put("color", p.colorIndex); put("createdAt", p.createdAt)
+                    put("primaryCountry", p.primaryCountry)
                 })
             }
         })
@@ -77,6 +80,7 @@ data class AppData(
                     put("archived", d.archived); put("archivedAt", d.archivedAt ?: 0L)
                     put("renewedFrom", d.renewedFromId ?: ""); put("createdAt", d.createdAt)
                     put("notified", JSONArray(d.notified.toList()))
+                    put("country", d.country)
                 })
             }
         })
@@ -102,7 +106,7 @@ data class AppData(
                     val p = a.getJSONObject(i)
                     Person(
                         p.getString("id"), p.optString("fullName"), p.optString("relation"),
-                        p.optInt("color"), p.optLong("createdAt")
+                        p.optInt("color"), p.optLong("createdAt"), p.optString("primaryCountry")
                     )
                 }
             } ?: emptyList()
@@ -122,7 +126,8 @@ data class AppData(
                         archivedAt = d.optLong("archivedAt").takeIf { it > 0 },
                         renewedFromId = d.optString("renewedFrom").takeIf { it.isNotBlank() },
                         createdAt = d.optLong("createdAt"),
-                        notified = d.optJSONArray("notified").strings().toSet()
+                        notified = d.optJSONArray("notified").strings().toSet(),
+                        country = d.optString("country")
                     )
                 }
             } ?: emptyList()

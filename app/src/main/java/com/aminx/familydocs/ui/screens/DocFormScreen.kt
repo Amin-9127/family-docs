@@ -70,11 +70,13 @@ import com.aminx.familydocs.ui.BytesImage
 import com.aminx.familydocs.ui.FdCard
 import com.aminx.familydocs.ui.Routes
 import com.aminx.familydocs.ui.formatDate
+import com.aminx.familydocs.ui.CountryField
+import com.aminx.familydocs.ui.countryLabel
 import com.aminx.familydocs.ui.theme.LocalFd
 import java.time.LocalDate
 
 @Composable
-fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String?, presetPerson: String?, renewOf: String?) {
+fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String?, presetPerson: String?, renewOf: String?, manual: Boolean = false) {
     val fd = LocalFd.current
     val ctx = LocalContext.current
     val existing = data.doc(docId)
@@ -86,17 +88,23 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
     var type by remember { mutableStateOf(existing?.type ?: renewing?.type ?: "passport") }
     var number by remember { mutableStateOf(existing?.number ?: renewing?.number ?: "") }
     var expiry by remember { mutableStateOf(existing?.expiry) }
+    var country by remember {
+        mutableStateOf(existing?.country ?: renewing?.country ?: data.person(personId)?.primaryCountry ?: "")
+    }
     var hasExpiry by remember { mutableStateOf(existing?.let { it.expiry != null } ?: true) }
     var reminders by remember { mutableStateOf(renewing?.reminderDays ?: vm.prefs.defaultReminders) }
     var suggestion by remember { mutableStateOf<Ocr.Suggestion?>(null) }
-    var reading by remember { mutableStateOf(isNew) }
+    var reading by remember { mutableStateOf(isNew && pages.isNotEmpty()) }
     var showPicker by remember { mutableStateOf(false) }
     var showDays by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(Unit) {
         if (isNew) {
-            if (pages.isEmpty()) { nav.popBackStack(); return@LaunchedEffect }
+            if (pages.isEmpty()) {
+                if (!manual) nav.popBackStack()
+                return@LaunchedEffect
+            }
             suggestion = vm.ocr(pages)
             reading = false
         }
@@ -116,7 +124,10 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
             Modifier.padding(pad).fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            if (isNew) {
+            if (isNew && pages.isEmpty()) {
+                Text(stringResource(R.string.manual_hint), color = fd.muted, fontSize = 13.sp)
+            }
+            if (isNew && pages.isNotEmpty()) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     itemsIndexed(pages) { _, bytes ->
                         BytesImage(bytes, 500, Modifier.size(110.dp, 140.dp).clip(RoundedCornerShape(14.dp)).background(fd.surface2), ContentScale.Crop)
@@ -141,10 +152,12 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
                                     Text(stringResource(R.string.auto_found), color = fd.ink, fontWeight = FontWeight.Bold)
                                     s.expiry?.let { Text(stringResource(R.string.expiry_date) + ": " + formatDate(it), color = fd.muted, fontSize = 13.sp) }
                                     s.number?.let { Text(stringResource(R.string.doc_number) + ": " + it, color = fd.muted, fontSize = 13.sp) }
+                                    s.country?.let { Text(stringResource(R.string.country) + ": " + countryLabel(it), color = fd.muted, fontSize = 13.sp) }
                                 }
                                 TextButton(onClick = {
                                     s.expiry?.let { expiry = it; hasExpiry = true }
                                     s.number?.let { number = it }
+                                    s.country?.let { country = it }
                                     suggestion = null
                                 }) { Text(stringResource(R.string.confirm), fontWeight = FontWeight.Bold) }
                             }
@@ -164,7 +177,10 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
                 )
                 ExposedDropdownMenu(expanded = personOpen, onDismissRequest = { personOpen = false }) {
                     data.persons.forEach { p ->
-                        DropdownMenuItem(text = { Text(p.fullName) }, onClick = { personId = p.id; personOpen = false })
+                        DropdownMenuItem(text = { Text(p.fullName) }, onClick = {
+                            personId = p.id; personOpen = false
+                            if (country.isBlank()) country = p.primaryCountry
+                        })
                     }
                 }
             }
@@ -189,6 +205,8 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
                     )
                 }
             }
+
+            CountryField(data, country, stringResource(R.string.country)) { country = it }
 
             OutlinedTextField(
                 number, { number = it }, label = { Text(stringResource(R.string.doc_number)) }, singleLine = true,
@@ -237,11 +255,11 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
                     when {
                         pid == null -> error = R.string.err_pick_person
                         hasExpiry && expiry == null -> error = R.string.err_pick_expiry
-                        isNew -> vm.saveNewDoc(pid, type, number, if (hasExpiry) expiry else null, reminders, renewOf) { id ->
+                        isNew -> vm.saveNewDoc(pid, type, number, if (hasExpiry) expiry else null, reminders, renewOf, country) { id ->
                             nav.navigate(Routes.doc(id)) { popUpTo(Routes.MAIN) }
                         }
                         else -> {
-                            vm.updateDoc(existing!!.id, pid, type, number, if (hasExpiry) expiry else null)
+                            vm.updateDoc(existing!!.id, pid, type, number, if (hasExpiry) expiry else null, country)
                             nav.popBackStack()
                         }
                     }

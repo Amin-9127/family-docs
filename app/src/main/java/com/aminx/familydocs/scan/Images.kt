@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.Matrix
+import androidx.exifinterface.media.ExifInterface
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import java.io.ByteArrayOutputStream
@@ -17,6 +19,28 @@ object Images {
         while (bounds.outWidth / (sample * 2) >= maxDim || bounds.outHeight / (sample * 2) >= maxDim) sample *= 2
         val opts = BitmapFactory.Options().apply { inSampleSize = sample }
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+    }
+
+    /** Reads a gallery photo, applies its EXIF rotation, scales it down and re-saves it as JPEG. */
+    fun normalizePhoto(ctx: Context, uri: Uri): ByteArray? {
+        val raw = readUri(ctx, uri) ?: return null
+        val bmp = decodeSampled(raw, 2400) ?: return null
+        val rotation = runCatching {
+            when (ExifInterface(raw.inputStream()).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+        }.getOrDefault(0f)
+        val out = if (rotation != 0f) {
+            val m = Matrix().apply { postRotate(rotation) }
+            Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true)
+        } else bmp
+        val jpeg = toJpeg(out)
+        if (out !== bmp) out.recycle()
+        bmp.recycle()
+        return jpeg
     }
 
     fun readUri(ctx: Context, uri: Uri): ByteArray? =

@@ -67,6 +67,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (pendingPages.isNotEmpty()) then()
     }
 
+    fun loadPendingFromPhotos(uris: List<Uri>, then: () -> Unit) = viewModelScope.launch {
+        busy = true
+        pendingPages = withContext(Dispatchers.IO) { uris.mapNotNull { runCatching { Images.normalizePhoto(ctx, it) }.getOrNull() } }
+        busy = false
+        if (pendingPages.isNotEmpty()) then() else toast(R.string.err_import_photo)
+    }
+
+    fun startManual() { pendingPages = emptyList() }
+
     fun loadPendingFromPdf(uri: Uri, then: () -> Unit) = viewModelScope.launch {
         busy = true
         pendingPages = withContext(Dispatchers.IO) { runCatching { Images.pdfToJpegs(ctx, uri) }.getOrDefault(emptyList()) }
@@ -78,18 +87,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         withContext(Dispatchers.Default) { runCatching { Ocr.analyze(pages) }.getOrNull() }
 
     // ---------- People ----------
-    fun addPerson(name: String, relation: String, onDone: (String) -> Unit = {}) = viewModelScope.launch {
+    fun addPerson(name: String, relation: String, country: String, onDone: (String) -> Unit = {}) = viewModelScope.launch {
         val id = Vault.newId()
         Vault.update(ctx) { d ->
-            d.copy(persons = d.persons + Person(id, name.trim(), relation.trim(), d.persons.size % 8, System.currentTimeMillis()))
+            d.copy(persons = d.persons + Person(id, name.trim(), relation.trim(), d.persons.size % 8, System.currentTimeMillis(), country))
         }
         onDone(id)
     }
 
-    fun updatePerson(id: String, name: String, relation: String) = viewModelScope.launch {
+    fun updatePerson(id: String, name: String, relation: String, country: String) = viewModelScope.launch {
         Vault.update(ctx) { d ->
-            d.copy(persons = d.persons.map { if (it.id == id) it.copy(fullName = name.trim(), relation = relation.trim()) else it })
+            d.copy(persons = d.persons.map {
+                if (it.id == id) it.copy(fullName = name.trim(), relation = relation.trim(), primaryCountry = country) else it
+            })
         }
+    }
+
+    fun setPrimaryCountry(id: String, country: String) = viewModelScope.launch {
+        Vault.update(ctx) { d -> d.copy(persons = d.persons.map { if (it.id == id) it.copy(primaryCountry = country) else it }) }
     }
 
     fun deletePerson(id: String) = viewModelScope.launch {
@@ -101,7 +116,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---------- Documents ----------
     fun saveNewDoc(
         personId: String, type: String, number: String, expiry: LocalDate?, reminders: List<Int>,
-        renewOf: String?, onDone: (String) -> Unit
+        renewOf: String?, country: String, onDone: (String) -> Unit
     ) = viewModelScope.launch {
         busy = true
         val pages = pendingPages
@@ -113,7 +128,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 Doc(
                     id = id, personId = personId, type = type, number = number.trim(), expiry = expiry,
                     pages = ids, reminderDays = reminders.distinct().sortedDescending(),
-                    renewedFromId = renewOf, createdAt = now
+                    renewedFromId = renewOf, createdAt = now, country = country
                 )
             d.copy(docs = docs)
         }
@@ -123,11 +138,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         onDone(id)
     }
 
-    fun updateDoc(id: String, personId: String, type: String, number: String, expiry: LocalDate?) = viewModelScope.launch {
+    fun updateDoc(id: String, personId: String, type: String, number: String, expiry: LocalDate?, country: String) = viewModelScope.launch {
         Vault.update(ctx) { d ->
             d.copy(docs = d.docs.map {
                 if (it.id != id) it else it.copy(
-                    personId = personId, type = type, number = number.trim(), expiry = expiry,
+                    personId = personId, type = type, number = number.trim(), expiry = expiry, country = country,
                     notified = if (it.expiry != expiry) emptySet() else it.notified
                 )
             })

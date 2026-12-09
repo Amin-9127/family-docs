@@ -24,7 +24,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -54,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aminx.familydocs.R
 import com.aminx.familydocs.data.AppData
+import com.aminx.familydocs.data.Countries
 import com.aminx.familydocs.data.Doc
 import com.aminx.familydocs.data.DocTypes
 import com.aminx.familydocs.data.Person
@@ -104,6 +115,75 @@ fun daysText(expiry: LocalDate?): String {
 
 @Composable
 fun typeName(data: AppData, key: String): String = DocTypes.name(LocalContext.current, data, key)
+
+@Composable
+fun countryLabel(code: String): String = Countries.label(code, LocalConfiguration.current.locales[0])
+
+@Composable
+fun countryName(code: String): String = Countries.name(code, LocalConfiguration.current.locales[0])
+
+/** Searchable list of all countries; codes already used in the app are pinned first. */
+@Composable
+fun CountryPickerDialog(data: AppData, current: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    val fd = LocalFd.current
+    val locale = LocalConfiguration.current.locales[0]
+    var query by remember { mutableStateOf("") }
+    val used = (data.persons.map { it.primaryCountry } + data.docs.map { it.country } + listOf("QA", "DZ")).filter { it.isNotBlank() }
+    val all = remember(locale, used) { Countries.all(locale, used) }
+    val q = query.trim().lowercase()
+    val shown = if (q.isEmpty()) all else all.filter { (code, name) -> name.lowercase().contains(q) || code.lowercase() == q }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.country)) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    query, { query = it }, singleLine = true, placeholder = { Text(stringResource(R.string.search_country)) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(Modifier.heightIn(max = 380.dp)) {
+                    item {
+                        Row(
+                            Modifier.fillMaxWidth().clickable { onPick("") }.padding(vertical = 12.dp, horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) { Text(stringResource(R.string.no_country), color = fd.muted, modifier = Modifier.weight(1f)); if (current.isBlank()) Text("✓", color = fd.accent) }
+                    }
+                    items(shown, key = { it.first }) { (code, name) ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable { onPick(code) }.padding(vertical = 12.dp, horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(Countries.flag(code), fontSize = 20.sp)
+                            Spacer(Modifier.width(12.dp))
+                            Text(name, color = fd.ink, modifier = Modifier.weight(1f))
+                            if (code == current) Text("✓", color = fd.accent, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
+}
+
+/** Read-only field that opens the country picker. */
+@Composable
+fun CountryField(data: AppData, code: String, label: String, onChange: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val fd = LocalFd.current
+    Surface(
+        onClick = { open = true }, shape = RoundedCornerShape(12.dp), color = fd.surface,
+        border = BorderStroke(1.dp, fd.muted.copy(alpha = 0.5f)), modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Text(label, color = fd.muted, fontSize = 12.sp)
+            Text(if (code.isBlank()) stringResource(R.string.no_country) else countryLabel(code), color = fd.ink, fontSize = 16.sp)
+        }
+    }
+    if (open) CountryPickerDialog(data, code, onDismiss = { open = false }) { open = false; onChange(it) }
+}
 
 @Composable
 fun StatusChip(expiry: LocalDate?, text: String = daysText(expiry)) {
@@ -166,6 +246,10 @@ fun PersonCard(data: AppData, person: Person, onClick: () -> Unit) {
                     person.fullName, color = fd.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
+                if (person.primaryCountry.isNotBlank()) Text(
+                    countryLabel(person.primaryCountry), color = fd.accent, fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
                 val sub = if (person.relation.isBlank()) stringResource(R.string.doc_count, docs.size)
                 else stringResource(R.string.person_sub, person.relation, docs.size)
                 Text(sub, color = fd.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -193,12 +277,15 @@ fun DocRow(data: AppData, doc: Doc, showPerson: Boolean, onClick: () -> Unit) {
                 Modifier.size(52.dp, 64.dp).clip(RoundedCornerShape(10.dp)).background(fd.surface2),
                 contentAlignment = Alignment.Center
             ) {
-                doc.pages.firstOrNull()?.let { PageImage(it, 300, Modifier.size(52.dp, 64.dp), ContentScale.Crop) }
+                val first = doc.pages.firstOrNull()
+                if (first != null) PageImage(first, 300, Modifier.size(52.dp, 64.dp), ContentScale.Crop)
+                else Icon(Icons.Outlined.EditNote, null, tint = fd.muted)
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    typeName(data, doc.type), color = fd.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                    (if (doc.country.isNotBlank()) Countries.flag(doc.country) + " " else "") + typeName(data, doc.type),
+                    color = fd.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 val line = buildList {

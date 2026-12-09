@@ -33,6 +33,7 @@
     <string name="confirm">Confirm</string>
     <string name="confirm_password">Confirm password</string>
     <string name="confirm_pin">Confirm PIN</string>
+    <string name="country">Country</string>
     <string name="create_backup">Create encrypted backup</string>
     <string name="create_backup_sub">One password-protected .fdbak file</string>
     <string name="custom_types">Your types</string>
@@ -48,6 +49,7 @@
     <string name="delete_person_q">Delete person?</string>
     <string name="delete_type_msg">Documents using it will change to Other.</string>
     <string name="delete_type_q">Delete type?</string>
+    <string name="details_only_note">Details only, no scanned pages saved.</string>
     <string name="doc_count">%1$d docs</string>
     <string name="doc_number">Document number</string>
     <string name="doc_type">Type</string>
@@ -61,8 +63,10 @@
     <string name="empty_people_sub">Add each family member, then scan their passports, IDs and more.</string>
     <string name="empty_people_title">Start with your family</string>
     <string name="encrypted_on_device">Encrypted on device</string>
+    <string name="enter_manually">Enter details manually</string>
     <string name="err_backup">Backup failed</string>
     <string name="err_import">Couldn\'t open that PDF</string>
+    <string name="err_import_photo">Couldn\'t open those photos</string>
     <string name="err_need_method">Turn on at least one lock method</string>
     <string name="err_no_calendar">No calendar app found</string>
     <string name="err_nothing_selected">Tick at least one document</string>
@@ -117,15 +121,18 @@
     <string name="lock_app">Lock app</string>
     <string name="lock_methods">Lock methods</string>
     <string name="manage_types">Manage types</string>
+    <string name="manual_hint">No scan needed. Fill in the details; you can add pages later.</string>
     <string name="months_left">%1$d months</string>
     <string name="n_days">%1$d days</string>
     <string name="n_days_before">%1$d days before</string>
     <string name="new_document">New document</string>
     <string name="new_password">New password</string>
     <string name="new_pin">New PIN</string>
+    <string name="no_country">No country</string>
     <string name="no_custom_types">None yet</string>
     <string name="no_docs_short">No documents</string>
     <string name="no_expiry">No expiry</string>
+    <string name="no_pages">No pages yet. This document has details only.</string>
     <string name="no_results">Nothing matches</string>
     <string name="nothing_expiring">Nothing here</string>
     <string name="notif_days">%1$s of %2$s expires in %3$d days</string>
@@ -145,6 +152,8 @@
     <string name="pick_expiry">Pick expiry date</string>
     <string name="pin">PIN</string>
     <string name="pin_sub">4–8 digits</string>
+    <string name="primary_country">Primary country (optional)</string>
+    <string name="primary_country_hint">Shown under the name on the person card.</string>
     <string name="quick_show">Quick show</string>
     <string name="relation">Relation (optional)</string>
     <string name="relation_hint">Me, Wife, Son…</string>
@@ -167,12 +176,14 @@
     <string name="scan_camera">Scan with camera</string>
     <string name="scan_document">Scan document</string>
     <string name="scan_hint">Scan front and back to keep both pages in one PDF.</string>
+    <string name="search_country">Search country</string>
     <string name="search_hint">Search names, types, numbers</string>
     <string name="security">Security</string>
     <string name="select_all">Select all</string>
     <string name="select_none">Select none</string>
     <string name="selected_count">%1$d selected</string>
     <string name="selected_of">%1$d of %2$d selected</string>
+    <string name="set_primary">Make %1$s the primary country</string>
     <string name="share_n">Share %1$d documents</string>
     <string name="share_pdf">Share PDF</string>
     <string name="share_sub">Tick people or single documents, pick a format, then share.</string>
@@ -203,6 +214,7 @@
     <string name="unlock_step">Step %1$d of %2$d</string>
     <string name="unlock_sub">Unlock to see your documents</string>
     <string name="unlock_title">Unlock Family Docs</string>
+    <string name="upload_photos">Upload photos</string>
     <string name="use_fingerprint">Use fingerprint</string>
     <string name="version">Version %1$s</string>
     <string name="welcome_sub">Your family\'s documents, encrypted on this phone. Pick a language and set how the app unlocks.</string>

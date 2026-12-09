@@ -33,6 +33,7 @@
     <string name="confirm">تأكيد</string>
     <string name="confirm_password">تأكيد كلمة المرور</string>
     <string name="confirm_pin">تأكيد الرمز</string>
+    <string name="country">الدولة</string>
     <string name="create_backup">إنشاء نسخة احتياطية مشفّرة</string>
     <string name="create_backup_sub">ملف ‎.fdbak‎ واحد محمي بكلمة مرور</string>
     <string name="custom_types">أنواعك</string>
@@ -48,6 +49,7 @@
     <string name="delete_person_q">حذف الشخص؟</string>
     <string name="delete_type_msg">المستندات التي تستخدمه ستصبح «أخرى».</string>
     <string name="delete_type_q">حذف النوع؟</string>
+    <string name="details_only_note">تفاصيل فقط، دون صفحات ممسوحة.</string>
     <string name="doc_count">%1$d مستند</string>
     <string name="doc_number">رقم المستند</string>
     <string name="doc_type">النوع</string>
@@ -61,8 +63,10 @@
     <string name="empty_people_sub">أضف كل فرد من العائلة ثم امسح جوازاته وهوياته وغيرها.</string>
     <string name="empty_people_title">ابدأ بعائلتك</string>
     <string name="encrypted_on_device">مشفّر على الجهاز</string>
+    <string name="enter_manually">إدخال التفاصيل يدوياً</string>
     <string name="err_backup">فشل النسخ الاحتياطي</string>
     <string name="err_import">تعذّر فتح ملف PDF</string>
+    <string name="err_import_photo">تعذّر فتح هذه الصور</string>
     <string name="err_need_method">فعّل طريقة قفل واحدة على الأقل</string>
     <string name="err_no_calendar">لا يوجد تطبيق تقويم</string>
     <string name="err_nothing_selected">اختر مستنداً واحداً على الأقل</string>
@@ -117,15 +121,18 @@
     <string name="lock_app">قفل التطبيق</string>
     <string name="lock_methods">طرق القفل</string>
     <string name="manage_types">إدارة الأنواع</string>
+    <string name="manual_hint">لا حاجة للمسح. املأ التفاصيل ويمكنك إضافة الصفحات لاحقاً.</string>
     <string name="months_left">%1$d شهر</string>
     <string name="n_days">%1$d يوم</string>
     <string name="n_days_before">قبل %1$d يوم</string>
     <string name="new_document">مستند جديد</string>
     <string name="new_password">كلمة مرور جديدة</string>
     <string name="new_pin">رمز جديد</string>
+    <string name="no_country">بدون دولة</string>
     <string name="no_custom_types">لا يوجد بعد</string>
     <string name="no_docs_short">لا مستندات</string>
     <string name="no_expiry">بلا انتهاء</string>
+    <string name="no_pages">لا توجد صفحات بعد. يحتوي هذا المستند على التفاصيل فقط.</string>
     <string name="no_results">لا توجد نتائج</string>
     <string name="nothing_expiring">لا شيء هنا</string>
     <string name="notif_days">%1$s الخاص بـ %2$s ينتهي خلال %3$d يوم</string>
@@ -145,6 +152,8 @@
     <string name="pick_expiry">اختر تاريخ الانتهاء</string>
     <string name="pin">رمز PIN</string>
     <string name="pin_sub">من 4 إلى 8 أرقام</string>
+    <string name="primary_country">الدولة الأساسية (اختياري)</string>
+    <string name="primary_country_hint">تظهر تحت الاسم في بطاقة الشخص.</string>
     <string name="quick_show">عرض سريع</string>
     <string name="relation">صلة القرابة (اختياري)</string>
     <string name="relation_hint">أنا، الزوجة، الابن…</string>
@@ -167,12 +176,14 @@
     <string name="scan_camera">المسح بالكاميرا</string>
     <string name="scan_document">مسح مستند</string>
     <string name="scan_hint">امسح الوجه والظهر ليكونا في ملف PDF واحد.</string>
+    <string name="search_country">ابحث عن دولة</string>
     <string name="search_hint">ابحث بالاسم أو النوع أو الرقم</string>
     <string name="security">الأمان</string>
     <string name="select_all">تحديد الكل</string>
     <string name="select_none">إلغاء التحديد</string>
     <string name="selected_count">%1$d محدد</string>
     <string name="selected_of">%1$d من %2$d محدد</string>
+    <string name="set_primary">اجعل %1$s الدولة الأساسية</string>
     <string name="share_n">مشاركة %1$d مستند</string>
     <string name="share_pdf">مشاركة PDF</string>
     <string name="share_sub">اختر الأشخاص أو مستندات بعينها، ثم الصيغة، ثم شارك.</string>
@@ -203,6 +214,7 @@
     <string name="unlock_step">الخطوة %1$d من %2$d</string>
     <string name="unlock_sub">افتح لعرض مستنداتك</string>
     <string name="unlock_title">فتح مستندات العائلة</string>
+    <string name="upload_photos">رفع صور</string>
     <string name="use_fingerprint">استخدام البصمة</string>
     <string name="version">الإصدار %1$s</string>
     <string name="welcome_sub">مستندات عائلتك مشفّرة على هذا الهاتف. اختر اللغة وطريقة فتح التطبيق.</string>

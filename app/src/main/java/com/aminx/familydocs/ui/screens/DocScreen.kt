@@ -66,6 +66,8 @@ import com.aminx.familydocs.ui.Routes
 import com.aminx.familydocs.ui.SectionTitle
 import com.aminx.familydocs.ui.StatusChip
 import com.aminx.familydocs.ui.calendarIntent
+import com.aminx.familydocs.ui.CaptureDialog
+import com.aminx.familydocs.ui.countryLabel
 import com.aminx.familydocs.ui.formatDate
 import com.aminx.familydocs.ui.rememberCapture
 import com.aminx.familydocs.ui.theme.LocalFd
@@ -82,6 +84,8 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
     var confirmDelete by remember { mutableStateOf(false) }
     var pageToDelete by remember { mutableStateOf<String?>(null) }
     var addDay by remember { mutableStateOf(false) }
+    var addPagesDialog by remember { mutableStateOf(false) }
+    var renewDialog by remember { mutableStateOf(false) }
     val addPages = rememberCapture(vm) { vm.appendPendingPages(doc.id) }
     val renew = rememberCapture(vm) { nav.navigate(Routes.form(personId = doc.personId, renewOf = doc.id)) }
     val tName = typeName(data, doc.type)
@@ -113,6 +117,17 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(fd.amberBg).padding(12.dp)
                 )
             }
+            if (doc.pages.isEmpty()) item {
+                FdCard {
+                    Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(stringResource(R.string.no_pages), color = fd.muted, fontSize = 13.sp)
+                        if (!doc.archived) {
+                            Spacer(Modifier.height(10.dp))
+                            ActionButton(Icons.Outlined.AddAPhoto, stringResource(R.string.add_pages)) { addPagesDialog = true }
+                        }
+                    }
+                }
+            }
             if (doc.pages.isNotEmpty()) item {
                 val pager = rememberPagerState { doc.pages.size }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -141,6 +156,7 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         InfoRow(stringResource(R.string.person), person?.fullName ?: "—")
                         InfoRow(stringResource(R.string.doc_type), tName)
+                        InfoRow(stringResource(R.string.country), if (doc.country.isBlank()) "—" else countryLabel(doc.country))
                         InfoRow(stringResource(R.string.doc_number), doc.number.ifBlank { "—" })
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(R.string.expiry_date), color = fd.muted, fontSize = 13.sp, modifier = Modifier.width(120.dp))
@@ -175,8 +191,8 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (!doc.archived) {
                         ActionButton(Icons.Outlined.Edit, stringResource(R.string.edit_details)) { nav.navigate(Routes.form(docId = doc.id)) }
-                        ActionButton(Icons.Outlined.AddAPhoto, stringResource(R.string.add_pages)) { addPages.scan() }
-                        ActionButton(Icons.Outlined.Autorenew, stringResource(R.string.renew)) { renew.scan() }
+                        ActionButton(Icons.Outlined.AddAPhoto, stringResource(R.string.add_pages)) { addPagesDialog = true }
+                        ActionButton(Icons.Outlined.Autorenew, stringResource(R.string.renew)) { renewDialog = true }
                         if (doc.expiry != null) ActionButton(Icons.Outlined.CalendarMonth, stringResource(R.string.add_to_calendar)) {
                             try {
                                 vm.externalActivity = true
@@ -229,6 +245,10 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
             dismissButton = { TextButton(onClick = { pageToDelete = null }) { Text(stringResource(R.string.cancel)) } }
         )
     }
+    if (addPagesDialog) CaptureDialog(addPages) { addPagesDialog = false }
+    if (renewDialog) CaptureDialog(renew, onManual = {
+        vm.startManual(); nav.navigate(Routes.form(personId = doc.personId, renewOf = doc.id, manual = true))
+    }) { renewDialog = false }
     if (addDay) DaysDialog(doc.reminderDays, onDismiss = { addDay = false }) { addDay = false; vm.setReminders(doc.id, it) }
 }
 

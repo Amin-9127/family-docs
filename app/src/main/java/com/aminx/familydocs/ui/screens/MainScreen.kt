@@ -80,6 +80,8 @@ import com.aminx.familydocs.share.ShareFormat
 import com.aminx.familydocs.ui.AppViewModel
 import com.aminx.familydocs.ui.Avatar
 import com.aminx.familydocs.ui.CaptureDialog
+import com.aminx.familydocs.ui.CountryField
+import com.aminx.familydocs.data.Countries
 import com.aminx.familydocs.ui.DocRow
 import com.aminx.familydocs.ui.FdCard
 import com.aminx.familydocs.ui.HeroCard
@@ -136,17 +138,18 @@ fun MainScreen(vm: AppViewModel, data: AppData, nav: NavController) {
             if (vm.busy) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         }
     }
-    if (showCapture) CaptureDialog(capture) { showCapture = false }
-    if (needPerson) PersonDialog(null, onDismiss = { needPerson = false }) { name, rel ->
+    if (showCapture) CaptureDialog(capture, onManual = { vm.startManual(); nav.navigate(Routes.form(manual = true)) }) { showCapture = false }
+    if (needPerson) PersonDialog(data, null, onDismiss = { needPerson = false }) { name, rel, country ->
         needPerson = false
-        vm.addPerson(name, rel) { showCapture = true }
+        vm.addPerson(name, rel, country) { showCapture = true }
     }
 }
 
 @Composable
-fun PersonDialog(person: Person?, onDismiss: () -> Unit, onSave: (String, String) -> Unit) {
+fun PersonDialog(data: AppData, person: Person?, onDismiss: () -> Unit, onSave: (String, String, String) -> Unit) {
     var name by remember { mutableStateOf(person?.fullName ?: "") }
     var rel by remember { mutableStateOf(person?.relation ?: "") }
+    var country by remember { mutableStateOf(person?.primaryCountry ?: "") }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (person == null) R.string.add_person else R.string.edit_person)) },
@@ -164,9 +167,11 @@ fun PersonDialog(person: Person?, onDismiss: () -> Unit, onSave: (String, String
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth()
                 )
+                CountryField(data, country, stringResource(R.string.primary_country)) { country = it }
+                Text(stringResource(R.string.primary_country_hint), fontSize = 12.sp)
             }
         },
-        confirmButton = { TextButton(onClick = { if (name.isNotBlank()) onSave(name, rel) }) { Text(stringResource(R.string.save)) } },
+        confirmButton = { TextButton(onClick = { if (name.isNotBlank()) onSave(name, rel, country) }) { Text(stringResource(R.string.save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
@@ -187,12 +192,14 @@ private fun HomeTab(vm: AppViewModel, data: AppData, nav: NavController, openSet
     val usedTypes = data.docs.filter { !it.archived }.map { it.type }.distinct()
     val searching = query.isNotBlank() || filter != Filter.ALL || typeFilter != null
     val q = query.trim().lowercase()
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val ctxTypeNames = usedTypes.associateWith { typeName(data, it) } + data.docs.map { it.type }.distinct().associateWith { typeName(data, it) }
     val results = if (!searching) emptyList() else data.docs.filter { d ->
         if (d.archived) return@filter false
         val person = data.person(d.personId)?.fullName ?: ""
         val matchesQ = q.isEmpty() || person.lowercase().contains(q) || d.number.lowercase().contains(q) ||
-            (ctxTypeNames[d.type] ?: "").lowercase().contains(q)
+            (ctxTypeNames[d.type] ?: "").lowercase().contains(q) ||
+            (d.country.isNotBlank() && (Countries.name(d.country, locale).lowercase().contains(q) || d.country.lowercase() == q))
         val s = statusOf(d.expiry)
         val matchesF = when (filter) {
             Filter.ALL -> true
@@ -268,7 +275,7 @@ private fun HomeTab(vm: AppViewModel, data: AppData, nav: NavController, openSet
             items(sorted, key = { it.id }) { p -> PersonCard(data, p) { nav.navigate(Routes.person(p.id)) } }
         }
     }
-    if (addPerson) PersonDialog(null, onDismiss = { addPerson = false }) { n, r -> addPerson = false; vm.addPerson(n, r) }
+    if (addPerson) PersonDialog(data, null, onDismiss = { addPerson = false }) { n, r, c -> addPerson = false; vm.addPerson(n, r, c) }
 }
 
 @Composable

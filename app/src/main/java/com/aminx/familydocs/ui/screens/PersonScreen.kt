@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.aminx.familydocs.ui.countryLabel
+import com.aminx.familydocs.ui.countryName
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -58,7 +62,11 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
     var delete by remember { mutableStateOf(false) }
     var capture by remember { mutableStateOf(false) }
     val cap = rememberCapture(vm) { nav.navigate(Routes.form(personId = personId)) }
-    val docs = data.activeDocs(personId)
+    val allDocs = data.activeDocs(personId)
+    var countryFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    val countries = allDocs.map { it.country }.distinct()
+        .sortedWith(compareBy({ it.isBlank() }, { it != person.primaryCountry }, { it }))
+    val docs = if (countryFilter == null) allDocs else allDocs.filter { it.country == countryFilter }
 
     Scaffold(
         containerColor = fd.bg,
@@ -93,9 +101,31 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
                         Column(Modifier.weight(1f)) {
                             Text(person.fullName, color = fd.ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
                             if (person.relation.isNotBlank()) Text(person.relation, color = fd.muted, fontSize = 14.sp)
-                            Text(stringResource(R.string.doc_count, docs.size), color = fd.muted, fontSize = 13.sp)
+                            if (person.primaryCountry.isNotBlank()) Text(
+                                countryLabel(person.primaryCountry), color = fd.accent, fontWeight = FontWeight.SemiBold, fontSize = 14.sp
+                            )
+                            Text(stringResource(R.string.doc_count, allDocs.size), color = fd.muted, fontSize = 13.sp)
                         }
                     }
+                }
+            }
+            if (countries.size > 1 || (countries.size == 1 && countries[0].isNotBlank())) item {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
+                        FdFilterChip(countryFilter == null, stringResource(R.string.filter_all) + " (${allDocs.size})") { countryFilter = null }
+                    }
+                    items(countries) { c ->
+                        val n = allDocs.count { it.country == c }
+                        val star = if (c.isNotBlank() && c == person.primaryCountry) " ★" else ""
+                        val label = (if (c.isBlank()) stringResource(R.string.no_country) else countryLabel(c)) + " ($n)$star"
+                        FdFilterChip(countryFilter == c, label) { countryFilter = if (countryFilter == c) null else c }
+                    }
+                }
+            }
+            val cf = countryFilter
+            if (cf != null && cf.isNotBlank() && cf != person.primaryCountry) item {
+                TextButton(onClick = { vm.setPrimaryCountry(person.id, cf) }) {
+                    Text("★ " + stringResource(R.string.set_primary, countryName(cf)), fontWeight = FontWeight.Bold)
                 }
             }
             if (docs.isEmpty()) item {
@@ -105,12 +135,12 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
         }
     }
 
-    if (capture) CaptureDialog(cap) { capture = false }
-    if (edit) PersonDialog(person, onDismiss = { edit = false }) { n, r -> edit = false; vm.updatePerson(person.id, n, r) }
+    if (capture) CaptureDialog(cap, onManual = { vm.startManual(); nav.navigate(Routes.form(personId = personId, manual = true)) }) { capture = false }
+    if (edit) PersonDialog(data, person, onDismiss = { edit = false }) { n, r, c -> edit = false; vm.updatePerson(person.id, n, r, c) }
     if (delete) AlertDialog(
         onDismissRequest = { delete = false },
         title = { Text(stringResource(R.string.delete_person_q)) },
-        text = { Text(stringResource(R.string.delete_person_msg, person.fullName, docs.size)) },
+        text = { Text(stringResource(R.string.delete_person_msg, person.fullName, allDocs.size)) },
         confirmButton = {
             TextButton(onClick = { delete = false; vm.deletePerson(person.id) }) {
                 Text(stringResource(R.string.delete), color = fd.red)

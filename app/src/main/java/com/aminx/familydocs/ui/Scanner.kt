@@ -4,6 +4,7 @@ import android.app.Activity
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -32,7 +35,7 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 
-class Capture(val scan: () -> Unit, val importPdf: () -> Unit)
+class Capture(val scan: () -> Unit, val importPdf: () -> Unit, val importPhotos: () -> Unit)
 
 /** Google document scanner + PDF import. Pages land in vm.pendingPages, then [onReady] runs. */
 @Composable
@@ -48,6 +51,9 @@ fun rememberCapture(vm: AppViewModel, onReady: () -> Unit): Capture {
     }
     val pdfLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.loadPendingFromPdf(uri) { ready() }
+    }
+    val photoLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { uris ->
+        if (uris.isNotEmpty()) vm.loadPendingFromPhotos(uris) { ready() }
     }
     return Capture(
         scan = {
@@ -67,12 +73,16 @@ fun rememberCapture(vm: AppViewModel, onReady: () -> Unit): Capture {
         importPdf = {
             vm.externalActivity = true
             pdfLauncher.launch(arrayOf("application/pdf"))
+        },
+        importPhotos = {
+            vm.externalActivity = true
+            photoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
     )
 }
 
 @Composable
-fun CaptureDialog(capture: Capture, onDismiss: () -> Unit) {
+fun CaptureDialog(capture: Capture, onManual: (() -> Unit)? = null, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.add_document)) },
@@ -83,10 +93,20 @@ fun CaptureDialog(capture: Capture, onDismiss: () -> Unit) {
                     Spacer(Modifier.width(10.dp))
                     Text(stringResource(R.string.scan_camera), modifier = Modifier.weight(1f))
                 }
+                OutlinedButton(onClick = { onDismiss(); capture.importPhotos() }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                    Icon(Icons.Outlined.PhotoLibrary, null)
+                    Spacer(Modifier.width(10.dp))
+                    Text(stringResource(R.string.upload_photos), modifier = Modifier.weight(1f))
+                }
                 OutlinedButton(onClick = { onDismiss(); capture.importPdf() }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Icon(Icons.Outlined.PictureAsPdf, null)
                     Spacer(Modifier.width(10.dp))
                     Text(stringResource(R.string.import_pdf), modifier = Modifier.weight(1f))
+                }
+                if (onManual != null) OutlinedButton(onClick = { onDismiss(); onManual() }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                    Icon(Icons.Outlined.EditNote, null)
+                    Spacer(Modifier.width(10.dp))
+                    Text(stringResource(R.string.enter_manually), modifier = Modifier.weight(1f))
                 }
                 Text(stringResource(R.string.scan_hint), modifier = Modifier.padding(top = 4.dp))
             }
