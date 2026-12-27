@@ -1,6 +1,7 @@
 package com.aminx.familydocs.ui.screens
 
 import androidx.compose.foundation.background
+import com.aminx.familydocs.ui.theme.TypeScale
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -161,7 +162,7 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (isNew && pages.isEmpty()) {
-                Text(stringResource(R.string.manual_hint), color = fd.muted, fontSize = 13.sp)
+                Text(stringResource(R.string.manual_hint), color = fd.muted, style = TypeScale.sm)
             }
             if (isNew) {
                 FormLabel(stringResource(R.string.section_pages))
@@ -177,7 +178,7 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
                             ) { Icon(Icons.Outlined.Close, stringResource(R.string.delete_page), tint = fd.ink, modifier = Modifier.size(16.dp)) }
                             Text(
                                 if (i == 0) stringResource(R.string.page_first) else "${i + 1}",
-                                color = if (i == 0) fd.onAccent else fd.ink, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                color = if (i == 0) fd.onAccent else fd.ink, style = TypeScale.xs, fontWeight = FontWeight.Bold,
                                 modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).clip(RoundedCornerShape(8.dp))
                                     .background(if (i == 0) fd.accent else fd.bg.copy(alpha = 0.75f)).padding(horizontal = 8.dp, vertical = 4.dp)
                             )
@@ -191,12 +192,12 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 Icon(Icons.Outlined.AddAPhoto, null, tint = fd.accent)
                                 Spacer(Modifier.height(8.dp))
-                                Text(stringResource(R.string.add_page), color = fd.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.add_page), color = fd.accent, style = TypeScale.xs, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
                 }
-                if (pages.isNotEmpty()) Text(stringResource(R.string.pages_hint, pages.size), color = fd.muted, fontSize = 12.sp)
+                if (pages.isNotEmpty()) Text(stringResource(R.string.pages_hint, pages.size), color = fd.muted, style = TypeScale.xs)
             }
             if (isNew && pages.isNotEmpty() && !isOldPassport) {
 
@@ -211,13 +212,13 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
                                 CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                             }
                             s == null || (s.expiry == null && s.number == null) ->
-                                Text(stringResource(R.string.auto_none), color = fd.muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                                Text(stringResource(R.string.auto_none), color = fd.muted, style = TypeScale.sm, modifier = Modifier.weight(1f))
                             else -> {
                                 Column(Modifier.weight(1f)) {
                                     Text(stringResource(R.string.auto_found), color = fd.ink, fontWeight = FontWeight.Bold)
-                                    s.expiry?.let { Text(stringResource(R.string.expiry_date) + ": " + formatDate(it), color = fd.muted, fontSize = 13.sp) }
-                                    s.number?.let { Text(stringResource(R.string.doc_number) + ": " + it, color = fd.muted, fontSize = 13.sp) }
-                                    s.country?.let { Text(stringResource(R.string.country) + ": " + countryLabel(it), color = fd.muted, fontSize = 13.sp) }
+                                    s.expiry?.let { Text(stringResource(R.string.expiry_date) + ": " + formatDate(it), color = fd.muted, style = TypeScale.sm) }
+                                    s.number?.let { Text(stringResource(R.string.doc_number) + ": " + it, color = fd.muted, style = TypeScale.sm) }
+                                    s.country?.let { Text(stringResource(R.string.country) + ": " + countryLabel(it), color = fd.muted, style = TypeScale.sm) }
                                 }
                                 TextButton(onClick = {
                                     s.expiry?.let { expiry = it; hasExpiry = true }
@@ -281,7 +282,7 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
             )
 
             if (!isOldPassport) FormLabel(stringResource(R.string.section_expiry))
-            if (isOldPassport) Text(stringResource(R.string.old_passport_hint), color = fd.muted, fontSize = 13.sp)
+            if (isOldPassport) Text(stringResource(R.string.old_passport_hint), color = fd.muted, style = TypeScale.sm)
             if (!isOldPassport) FdCard {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -346,5 +347,5 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
 @Composable
 private fun FormLabel(text: String) {
     val fd = LocalFd.current
-    Text(text, color = fd.accent, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+    Text(text, color = fd.accent, fontWeight = FontWeight.ExtraBold, style = TypeScale.sm, modifier = Modifier.padding(top = 8.dp))
 }

@@ -1,6 +1,7 @@
 package com.aminx.familydocs.ui.screens
 
 import android.Manifest
+import com.aminx.familydocs.ui.theme.TypeScale
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -159,11 +160,11 @@ fun LockScreen(vm: AppViewModel) {
             contentAlignment = Alignment.Center
         ) { Icon(Icons.Outlined.Lock, null, tint = fd.accent, modifier = Modifier.size(32.dp)) }
         Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.app_name), color = fd.ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.app_name), color = fd.ink, style = TypeScale.xl, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.height(8.dp))
         Text(
             if (required > 1) stringResource(R.string.unlock_step, passed.size + 1, required) else stringResource(R.string.unlock_sub),
-            color = fd.muted, fontSize = 14.sp, textAlign = TextAlign.Center
+            color = fd.muted, style = TypeScale.sm, textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(24.dp))
 
@@ -203,7 +204,7 @@ fun LockScreen(vm: AppViewModel) {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     isError = error, singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
-                if (error) Text(stringResource(R.string.wrong_password), color = fd.red, fontSize = 13.sp)
+                if (error) Text(stringResource(R.string.wrong_password), color = fd.red, style = TypeScale.sm)
                 Spacer(Modifier.height(16.dp))
                 Button(
                     onClick = { if (prefs.checkPassword(text)) pass(LockMethod.PASSWORD) else { fail(); text = "" } },
@@ -251,7 +252,7 @@ fun PinPad(error: Boolean, onChange: () -> Unit, onSubmit: (String) -> Unit) {
         }
         if (error) {
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.wrong_pin), color = fd.red, fontSize = 13.sp)
+            Text(stringResource(R.string.wrong_pin), color = fd.red, style = TypeScale.sm)
         }
         Spacer(Modifier.height(24.dp))
         val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "ok")
@@ -275,8 +276,8 @@ fun PinPad(error: Boolean, onChange: () -> Unit, onSubmit: (String) -> Unit) {
                         Box(contentAlignment = Alignment.Center) {
                             when (k) {
                                 "del" -> Icon(Icons.AutoMirrored.Filled.Backspace, stringResource(R.string.delete), tint = fd.ink)
-                                "ok" -> Text("OK", color = fd.onAccent, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                                else -> Text(k, color = fd.ink, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                                "ok" -> Text("OK", color = fd.onAccent, fontWeight = FontWeight.ExtraBold, style = TypeScale.lg)
+                                else -> Text(k, color = fd.ink, style = TypeScale.xl, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -334,7 +335,7 @@ fun SecurityEditor(draft: SecurityDraft, prefs: Prefs, bioOk: Boolean) {
             Column(Modifier.padding(16.dp)) {
                 ToggleRow(Icons.Outlined.Dialpad, stringResource(R.string.pin), stringResource(R.string.pin_sub), draft.pinOn) { draft.pinOn = it }
                 if (draft.pinOn) {
-                    if (prefs.hasPin) Text(stringResource(R.string.leave_blank_keep), color = fd.muted, fontSize = 12.sp)
+                    if (prefs.hasPin) Text(stringResource(R.string.leave_blank_keep), color = fd.muted, style = TypeScale.xs)
                     SecretField(draft.pin1, { s -> if (s.length <= 8 && s.all { it.isDigit() }) draft.pin1 = s }, stringResource(R.string.new_pin), true)
                     SecretField(draft.pin2, { s -> if (s.length <= 8 && s.all { it.isDigit() }) draft.pin2 = s }, stringResource(R.string.confirm_pin), true)
                 }
@@ -344,7 +345,7 @@ fun SecurityEditor(draft: SecurityDraft, prefs: Prefs, bioOk: Boolean) {
             Column(Modifier.padding(16.dp)) {
                 ToggleRow(Icons.Outlined.Key, stringResource(R.string.password), stringResource(R.string.password_sub), draft.passOn) { draft.passOn = it }
                 if (draft.passOn) {
-                    if (prefs.hasPassword) Text(stringResource(R.string.leave_blank_keep), color = fd.muted, fontSize = 12.sp)
+                    if (prefs.hasPassword) Text(stringResource(R.string.leave_blank_keep), color = fd.muted, style = TypeScale.xs)
                     SecretField(draft.pass1, { draft.pass1 = it }, stringResource(R.string.new_password), false)
                     SecretField(draft.pass2, { draft.pass2 = it }, stringResource(R.string.confirm_password), false)
                 }
@@ -379,8 +380,8 @@ fun ToggleRow(
         Icon(icon, null, tint = fd.accent, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = fd.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            if (sub != null) Text(sub, color = fd.muted, fontSize = 12.5.sp)
+            Text(title, color = fd.ink, fontWeight = FontWeight.Bold, style = TypeScale.md)
+            if (sub != null) Text(sub, color = fd.muted, style = TypeScale.xs)
         }
         Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
@@ -403,8 +404,8 @@ fun SetupScreen(vm: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.welcome_title), color = fd.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-        Text(stringResource(R.string.welcome_sub), color = fd.muted, fontSize = 14.sp)
+        Text(stringResource(R.string.welcome_title), color = fd.ink, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.welcome_sub), color = fd.muted, style = TypeScale.sm)
         Text(stringResource(R.string.language), color = fd.ink, fontWeight = FontWeight.Bold)
         LanguagePicker()
         Text(stringResource(R.string.choose_lock), color = fd.ink, fontWeight = FontWeight.Bold)

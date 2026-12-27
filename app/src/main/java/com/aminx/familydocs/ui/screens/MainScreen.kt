@@ -1,6 +1,7 @@
 package com.aminx.familydocs.ui.screens
 
 import androidx.compose.foundation.clickable
+import com.aminx.familydocs.ui.theme.TypeScale
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -156,7 +157,7 @@ fun PersonDialog(data: AppData, person: Person?, onDismiss: () -> Unit, onSave: 
         title = { Text(stringResource(if (person == null) R.string.add_person else R.string.edit_person)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (person == null) Text(stringResource(R.string.add_person_hint), fontSize = 13.sp)
+                if (person == null) Text(stringResource(R.string.add_person_hint), style = TypeScale.sm)
                 OutlinedTextField(
                     name, { name = it }, label = { Text(stringResource(R.string.full_name)) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
@@ -169,7 +170,7 @@ fun PersonDialog(data: AppData, person: Person?, onDismiss: () -> Unit, onSave: 
                     modifier = Modifier.fillMaxWidth()
                 )
                 CountryField(data, country, stringResource(R.string.primary_country)) { country = it }
-                Text(stringResource(R.string.primary_country_hint), fontSize = 12.sp)
+                Text(stringResource(R.string.primary_country_hint), style = TypeScale.xs)
             }
         },
         confirmButton = { TextButton(onClick = { if (name.isNotBlank()) onSave(name, rel, country) }) { Text(stringResource(R.string.save)) } },
@@ -219,8 +220,8 @@ private fun HomeTab(vm: AppViewModel, data: AppData, nav: NavController, openExp
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(greeting, color = fd.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    Text(stringResource(R.string.family_vault), color = fd.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(greeting, color = fd.muted, style = TypeScale.sm, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.family_vault), color = fd.ink, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold)
                 }
                 IconSquare(Icons.Outlined.Lock, stringResource(R.string.lock_app), fd.accent) { vm.lockNow() }
 
@@ -271,9 +272,9 @@ private fun HomeTab(vm: AppViewModel, data: AppData, nav: NavController, openExp
             if (data.persons.isEmpty()) item {
                 FdCard {
                     Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(R.string.empty_people_title), color = fd.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(stringResource(R.string.empty_people_title), color = fd.ink, fontWeight = FontWeight.Bold, style = TypeScale.md)
                         Spacer(Modifier.height(8.dp))
-                        Text(stringResource(R.string.empty_people_sub), color = fd.muted, fontSize = 13.sp)
+                        Text(stringResource(R.string.empty_people_sub), color = fd.muted, style = TypeScale.sm)
                         Spacer(Modifier.height(16.dp))
                         Button(onClick = { addPerson = true }) { Text(stringResource(R.string.add_person)) }
                     }
@@ -318,8 +319,8 @@ private fun ExpiringTab(data: AppData, nav: NavController) {
         contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 64.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item { Text(stringResource(R.string.tab_expiring), color = fd.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold) }
-        item { Text(stringResource(R.string.expiring_sub), color = fd.muted, fontSize = 13.sp) }
+        item { Text(stringResource(R.string.tab_expiring), color = fd.ink, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold) }
+        item { Text(stringResource(R.string.expiring_sub), color = fd.muted, style = TypeScale.sm) }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { FdFilterChip(range == 0, stringResource(R.string.filter_all)) { range = 0 } }
@@ -341,7 +342,7 @@ private fun ExpiringTab(data: AppData, nav: NavController) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                         com.aminx.familydocs.ui.Dot(color, 8.dp)
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(title), color = fd.ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text(stringResource(title), color = fd.ink, fontWeight = FontWeight.ExtraBold, style = TypeScale.md, modifier = Modifier.weight(1f))
                         Text("${list.size}", color = fd.muted, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -365,8 +366,8 @@ private fun ShareTab(vm: AppViewModel, data: AppData) {
         contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 64.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item { Text(stringResource(R.string.tab_share), color = fd.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold) }
-        item { Text(stringResource(R.string.share_sub), color = fd.muted, fontSize = 13.sp) }
+        item { Text(stringResource(R.string.tab_share), color = fd.ink, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold) }
+        item { Text(stringResource(R.string.share_sub), color = fd.muted, style = TypeScale.sm) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SectionTitle(stringResource(R.string.selected_count, count), Modifier.weight(1f))
@@ -399,7 +400,7 @@ private fun ShareTab(vm: AppViewModel, data: AppData) {
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text(p.fullName, color = fd.ink, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(stringResource(R.string.selected_of, n, docs.size), color = fd.muted, fontSize = 12.sp)
+                            Text(stringResource(R.string.selected_of, n, docs.size), color = fd.muted, style = TypeScale.xs)
                         }
                         Icon(if (expanded[p.id] == true) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, tint = fd.muted)
                         Spacer(Modifier.width(8.dp))
@@ -412,7 +413,7 @@ private fun ShareTab(vm: AppViewModel, data: AppData) {
                             Checkbox(checked = selected[d.id] == true, onCheckedChange = { selected[d.id] = it })
                             Text(
                                 typeName(data, d.type) + if (d.number.isNotBlank()) " · ${d.number}" else "",
-                                color = fd.ink, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                                color = fd.ink, style = TypeScale.sm, maxLines = 1, overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -442,7 +443,7 @@ private fun ShareTab(vm: AppViewModel, data: AppData) {
                 Text(stringResource(R.string.share_n, count))
             }
         }
-        item { Text(stringResource(R.string.share_warning), color = fd.muted, fontSize = 12.sp) }
+        item { Text(stringResource(R.string.share_warning), color = fd.muted, style = TypeScale.xs) }
     }
 }
 
@@ -452,8 +453,8 @@ private fun FormatRow(selected: Boolean, title: String, sub: String, onClick: ()
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         RadioButton(selected = selected, onClick = onClick)
         Column(Modifier.weight(1f)) {
-            Text(title, color = fd.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text(sub, color = fd.muted, fontSize = 12.5.sp)
+            Text(title, color = fd.ink, fontWeight = FontWeight.Bold, style = TypeScale.md)
+            Text(sub, color = fd.muted, style = TypeScale.xs)
         }
     }
 }

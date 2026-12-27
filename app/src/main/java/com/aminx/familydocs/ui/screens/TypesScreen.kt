@@ -1,6 +1,7 @@
 package com.aminx.familydocs.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import com.aminx.familydocs.ui.theme.TypeScale
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -74,7 +75,7 @@ fun TypesScreen(vm: AppViewModel, data: AppData, onBack: () -> Unit) {
             contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 104.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            item { Text(stringResource(R.string.types_sub), color = fd.muted, fontSize = 13.sp) }
+            item { Text(stringResource(R.string.types_sub), color = fd.muted, style = TypeScale.sm) }
             item { SectionTitle(stringResource(R.string.built_in_types)) }
             items(DocTypes.builtIn, key = { it.first }) { (key, _) ->
                 FdCard {

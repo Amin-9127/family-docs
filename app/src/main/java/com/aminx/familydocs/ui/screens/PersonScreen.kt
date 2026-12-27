@@ -1,6 +1,7 @@
 package com.aminx.familydocs.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import com.aminx.familydocs.ui.theme.TypeScale
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -120,12 +121,12 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
                         Avatar(person, 64.dp)
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(person.fullName, color = fd.ink, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
+                            Text(person.fullName, color = fd.ink, fontWeight = FontWeight.ExtraBold, style = TypeScale.lg)
                             if (person.primaryCountry.isNotBlank()) Text(
-                                countryLabel(person.primaryCountry), color = fd.accent, fontWeight = FontWeight.SemiBold, fontSize = 14.sp
+                                countryLabel(person.primaryCountry), color = fd.accent, fontWeight = FontWeight.SemiBold, style = TypeScale.sm
                             )
                             val sub = listOf(person.relation, stringResource(R.string.doc_count, allDocs.size)).filter { it.isNotBlank() }.joinToString(" · ")
-                            Text(sub, color = fd.muted, fontSize = 13.sp)
+                            Text(sub, color = fd.muted, style = TypeScale.sm)
                         }
                     }
                     val urgent = allDocs.filter { statusOf(it.expiry).let { s -> s == Status.SOON || s == Status.URGENT || s == Status.EXPIRED } }
@@ -138,9 +139,9 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
                         ) {
                             Text(
                                 stringResource(R.string.person_attention, urgent.size), color = fd.statusFg(statusOf(first.expiry)),
-                                fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, modifier = Modifier.weight(1f)
+                                fontWeight = FontWeight.ExtraBold, style = TypeScale.sm, modifier = Modifier.weight(1f)
                             )
-                            Text(typeName(data, first.type) + " · " + daysText(first.expiry), color = fd.statusFg(statusOf(first.expiry)), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text(typeName(data, first.type) + " · " + daysText(first.expiry), color = fd.statusFg(statusOf(first.expiry)), style = TypeScale.sm, fontWeight = FontWeight.Bold)
                         }
                     }
                     }
@@ -177,7 +178,7 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(R.string.old_passports) + " (${oldPassports.size})", color = fd.ink, fontWeight = FontWeight.Bold)
-                            Text(stringResource(R.string.old_passports_sub), color = fd.muted, fontSize = 12.sp)
+                            Text(stringResource(R.string.old_passports_sub), color = fd.muted, style = TypeScale.xs)
                         }
                         TextButton(onClick = { oldCapture = true }) { Text("+ " + stringResource(R.string.add), fontWeight = FontWeight.Bold) }
                         Icon(if (showOld) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, tint = fd.muted)
@@ -185,7 +186,7 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
                 }
             }
             if (showOld && oldPassports.isEmpty()) item {
-                Text(stringResource(R.string.old_passports_empty), color = fd.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp))
+                Text(stringResource(R.string.old_passports_empty), color = fd.muted, style = TypeScale.sm, modifier = Modifier.padding(horizontal = 4.dp))
             }
             if (showOld) items(oldPassports, key = { it.id }) { d -> DocRow(data, d, showPerson = false) { nav.navigate(Routes.doc(d.id)) } }
         }

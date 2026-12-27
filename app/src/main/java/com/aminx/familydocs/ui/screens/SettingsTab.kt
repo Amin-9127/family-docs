@@ -1,6 +1,7 @@
 package com.aminx.familydocs.ui.screens
 
 import android.Manifest
+import com.aminx.familydocs.ui.theme.TypeScale
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -96,7 +97,7 @@ fun SettingsTab(vm: AppViewModel, data: AppData, nav: NavController) {
         contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 64.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        item { Text(stringResource(R.string.tab_settings), color = fd.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold) }
+        item { Text(stringResource(R.string.tab_settings), color = fd.ink, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold) }
 
         item { Group(stringResource(R.string.security)) }
         item {
@@ -198,7 +199,7 @@ fun autoLockLabel(min: Int): String =
 @Composable
 private fun Group(title: String) {
     val fd = LocalFd.current
-    Text(title, color = fd.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp, start = 4.dp))
+    Text(title, color = fd.accent, fontWeight = FontWeight.Bold, style = TypeScale.sm, modifier = Modifier.padding(top = 8.dp, start = 4.dp))
 }
 
 @Composable
@@ -208,8 +209,8 @@ fun NavRow(icon: ImageVector, title: String, sub: String?, onClick: () -> Unit) 
         Icon(icon, null, tint = fd.accent, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = fd.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            if (!sub.isNullOrBlank()) Text(sub, color = fd.muted, fontSize = 12.5.sp)
+            Text(title, color = fd.ink, fontWeight = FontWeight.Bold, style = TypeScale.md)
+            if (!sub.isNullOrBlank()) Text(sub, color = fd.muted, style = TypeScale.xs)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = fd.muted)
     }
@@ -245,7 +246,7 @@ fun DaysDialog(initial: List<Int>, onDismiss: () -> Unit, onSave: (List<Int>) ->
         title = { Text(stringResource(R.string.reminder_days)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.reminder_days_sub), fontSize = 13.sp, color = fd.muted)
+                Text(stringResource(R.string.reminder_days_sub), style = TypeScale.sm, color = fd.muted)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     days.forEach { d ->
                         InputChip(
@@ -286,12 +287,12 @@ fun PasswordDialog(title: String, message: String, confirm: Boolean, onDismiss: 
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(message, fontSize = 13.sp, color = fd.muted)
+                Text(message, style = TypeScale.sm, color = fd.muted)
                 OutlinedTextField(p1, { p1 = it; err = null }, label = { Text(stringResource(R.string.backup_password)) }, singleLine = true,
                     visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
                 if (confirm) OutlinedTextField(p2, { p2 = it; err = null }, label = { Text(stringResource(R.string.confirm_password)) }, singleLine = true,
                     visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-                err?.let { Text(stringResource(it), color = fd.red, fontSize = 13.sp) }
+                err?.let { Text(stringResource(it), color = fd.red, style = TypeScale.sm) }
             }
         },
         confirmButton = {

@@ -1,6 +1,7 @@
 package com.aminx.familydocs.ui.screens
 
 import android.content.ActivityNotFoundException
+import com.aminx.familydocs.ui.theme.TypeScale
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Button
@@ -111,7 +112,7 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
         containerColor = fd.bg,
         topBar = {
             TopAppBar(
-                title = { Text(person?.fullName ?: tName, maxLines = 1, fontSize = 18.sp) },
+                title = { Text(person?.fullName ?: tName, maxLines = 1, style = TypeScale.lg) },
                 navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = fd.bg)
             )
@@ -131,18 +132,18 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
                 ) {
                     Text(
                         (if (doc.country.isNotBlank()) Countries.flag(doc.country) + "  " else "") + tName,
-                        color = fd.ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold
+                        color = fd.ink, style = TypeScale.lg, fontWeight = FontWeight.ExtraBold
                     )
-                    if (doc.number.isNotBlank()) Text(doc.number, color = fd.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    if (doc.number.isNotBlank()) Text(doc.number, color = fd.muted, style = TypeScale.sm, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(16.dp))
                     when {
-                        isOld -> Text(stringResource(R.string.pages_count, doc.pages.size), color = fd.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                        doc.expiry == null -> Text(stringResource(R.string.no_expiry), color = fd.muted, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                        isOld -> Text(stringResource(R.string.pages_count, doc.pages.size), color = fd.ink, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold)
+                        doc.expiry == null -> Text(stringResource(R.string.no_expiry), color = fd.muted, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold)
                         else -> {
-                            Text(daysText(doc.expiry), color = if (doc.archived) fd.muted else fd.statusFg(status), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp)
+                            Text(daysText(doc.expiry), color = if (doc.archived) fd.muted else fd.statusFg(status), style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold)
                             Text(
                                 stringResource(if (status == Status.EXPIRED) R.string.expired_since else R.string.expires_on, formatDate(doc.expiry)),
-                                color = fd.ink, fontSize = 14.sp
+                                color = fd.ink, style = TypeScale.sm
                             )
                         }
                     }
@@ -176,7 +177,7 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
             if (doc.pages.isEmpty()) item {
                 FdCard {
                     Column(Modifier.padding(16.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(R.string.no_pages), color = fd.muted, fontSize = 13.sp)
+                        Text(stringResource(R.string.no_pages), color = fd.muted, style = TypeScale.sm)
                     }
                 }
             }
@@ -246,7 +247,7 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
                 FdCard {
                     Column(Modifier.padding(16.dp)) {
                         Text(stringResource(R.string.reminders), color = fd.ink, fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.reminders_tap_remove), color = fd.muted, fontSize = 12.sp)
+                        Text(stringResource(R.string.reminders_tap_remove), color = fd.muted, style = TypeScale.xs)
                         Spacer(Modifier.height(8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             doc.reminderDays.forEach { d ->
@@ -273,7 +274,7 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
                                 Spacer(Modifier.width(16.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(h.number.ifBlank { tName }, color = fd.ink, fontWeight = FontWeight.Bold)
-                                    Text(stringResource(R.string.expired_on, formatDate(h.expiry)), color = fd.muted, fontSize = 12.sp)
+                                    Text(stringResource(R.string.expired_on, formatDate(h.expiry)), color = fd.muted, style = TypeScale.xs)
                                 }
                             }
                         }
@@ -321,7 +322,7 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
 private fun InfoRow(label: String, value: String) {
     val fd = LocalFd.current
     Row {
-        Text(label, color = fd.muted, fontSize = 13.sp, modifier = Modifier.width(120.dp))
+        Text(label, color = fd.muted, style = TypeScale.sm, modifier = Modifier.width(120.dp))
         Text(value, color = fd.ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
     }
 }
@@ -336,7 +337,7 @@ private fun RowScope.ActionTile(icon: ImageVector, label: String, onClick: () ->
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = Modifier.padding(8.dp)) {
             Icon(icon, null, tint = fd.accent, modifier = Modifier.size(24.dp))
             Spacer(Modifier.height(8.dp))
-            Text(label, color = fd.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, color = fd.ink, style = TypeScale.xs, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

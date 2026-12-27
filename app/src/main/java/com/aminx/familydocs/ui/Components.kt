@@ -1,6 +1,7 @@
 package com.aminx.familydocs.ui
 
 import android.content.Context
+import com.aminx.familydocs.ui.theme.TypeScale
 import android.content.ContextWrapper
 import android.content.Intent
 import android.provider.CalendarContract
@@ -155,7 +156,7 @@ fun CountryPickerDialog(data: AppData, current: String, onDismiss: () -> Unit, o
                             Modifier.fillMaxWidth().clickable { onPick(code) }.padding(vertical = 16.dp, horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(Countries.flag(code), fontSize = 20.sp)
+                            Text(Countries.flag(code), style = TypeScale.lg)
                             Spacer(Modifier.width(16.dp))
                             Text(name, color = fd.ink, modifier = Modifier.weight(1f))
                             if (code == current) Text("✓", color = fd.accent, fontWeight = FontWeight.Bold)
@@ -179,8 +180,8 @@ fun CountryField(data: AppData, code: String, label: String, onChange: (String) 
         border = BorderStroke(1.dp, fd.muted.copy(alpha = 0.5f)), modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(label, color = fd.muted, fontSize = 12.sp)
-            Text(if (code.isBlank()) stringResource(R.string.no_country) else countryLabel(code), color = fd.ink, fontSize = 16.sp)
+            Text(label, color = fd.muted, style = TypeScale.xs)
+            Text(if (code.isBlank()) stringResource(R.string.no_country) else countryLabel(code), color = fd.ink, style = TypeScale.md)
         }
     }
     if (open) CountryPickerDialog(data, code, onDismiss = { open = false }) { open = false; onChange(it) }
@@ -193,7 +194,7 @@ fun StatusChip(expiry: LocalDate?, text: String = daysText(expiry)) {
     Text(
         text,
         color = fd.statusFg(s),
-        fontSize = 12.sp,
+        style = TypeScale.xs,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
         modifier = Modifier
@@ -217,7 +218,7 @@ fun Avatar(person: Person, size: Dp = 48.dp, status: Status? = null) {
         ) {
             Text(
                 initialsOf(person.fullName), color = color, fontWeight = FontWeight.ExtraBold,
-                fontSize = (size.value / 3).sp
+                style = if (size >= 64.dp) TypeScale.lg else if (size >= 48.dp) TypeScale.md else TypeScale.sm
             )
         }
         if (status != null && status != Status.NONE && status != Status.VALID) {
@@ -253,25 +254,25 @@ fun PersonCard(data: AppData, person: Person, onClick: () -> Unit) {
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    person.fullName, color = fd.ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
+                    person.fullName, color = fd.ink, fontWeight = FontWeight.ExtraBold, style = TypeScale.lg,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 if (person.primaryCountry.isNotBlank()) Text(
-                    countryLabel(person.primaryCountry), color = fd.accent, fontSize = 12.5.sp,
+                    countryLabel(person.primaryCountry), color = fd.accent, style = TypeScale.xs,
                     fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 val sub = if (person.relation.isBlank()) stringResource(R.string.doc_count, docs.size)
                 else stringResource(R.string.person_sub, person.relation, docs.size)
-                Text(sub, color = fd.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(sub, color = fd.muted, style = TypeScale.sm, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {
                 if (next != null) {
                     StatusChip(next.expiry)
                     Spacer(Modifier.height(8.dp))
-                    Text(formatDate(next.expiry), color = fd.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(formatDate(next.expiry), color = fd.muted, style = TypeScale.xs, fontWeight = FontWeight.SemiBold)
                 } else {
-                    Text(stringResource(R.string.no_docs_short), color = fd.muted, fontSize = 12.sp)
+                    Text(stringResource(R.string.no_docs_short), color = fd.muted, style = TypeScale.xs)
                 }
             }
         }
@@ -295,17 +296,17 @@ fun DocRow(data: AppData, doc: Doc, showPerson: Boolean, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(
                     (if (doc.country.isNotBlank()) Countries.flag(doc.country) + " " else "") + typeName(data, doc.type),
-                    color = fd.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                    color = fd.ink, fontWeight = FontWeight.Bold, style = TypeScale.md,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 val line = buildList {
                     if (showPerson) data.person(doc.personId)?.fullName?.let { add(it) }
                     if (doc.number.isNotBlank()) add(doc.number)
                 }.joinToString(" · ")
-                if (line.isNotBlank()) Text(line, color = fd.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (line.isNotBlank()) Text(line, color = fd.muted, style = TypeScale.sm, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     if (doc.type == DocTypes.OLD_PASSPORT) stringResource(R.string.pages_count, doc.pages.size) else formatDate(doc.expiry),
-                    color = fd.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                    color = fd.muted, style = TypeScale.xs, fontWeight = FontWeight.SemiBold
                 )
             }
             Spacer(Modifier.width(8.dp))
@@ -368,25 +369,25 @@ fun HeroCard(data: AppData, onOpen: () -> Unit) {
                         drawArc(Color.White.copy(alpha = 0.16f), 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(sw))
                         drawArc(fd.accent, -90f, 360f * fraction, false, Offset(inset, inset), arcSize, style = Stroke(sw, cap = StrokeCap.Round))
                     }
-                    Text("${attention.size}", color = fd.heroInk, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("${attention.size}", color = fd.heroInk, style = TypeScale.lg, fontWeight = FontWeight.ExtraBold)
                 }
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
                         if (attention.isEmpty()) stringResource(R.string.hero_all_good)
                         else stringResource(R.string.hero_need_renewal, attention.size),
-                        color = fd.heroInk, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold
+                        color = fd.heroInk, style = TypeScale.lg, fontWeight = FontWeight.ExtraBold
                     )
                     Text(
                         stringResource(R.string.stats_line, data.persons.size, data.docs.count { !it.archived }),
-                        color = fd.heroMuted, fontSize = 12.sp
+                        color = fd.heroMuted, style = TypeScale.xs
                     )
                 }
                 Icon(Icons.Outlined.Shield, stringResource(R.string.encrypted_on_device), tint = fd.accent, modifier = Modifier.size(24.dp))
             }
             if (attention.isEmpty()) {
                 Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.hero_all_good_sub), color = fd.heroMuted, fontSize = 13.sp)
+                Text(stringResource(R.string.hero_all_good_sub), color = fd.heroMuted, style = TypeScale.sm)
             } else {
                 Spacer(Modifier.height(16.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -400,14 +401,14 @@ fun HeroCard(data: AppData, onOpen: () -> Unit) {
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 (data.person(d.personId)?.fullName ?: "") + " · " + typeName(data, d.type),
-                                color = fd.heroInk, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold,
+                                color = fd.heroInk, style = TypeScale.sm, fontWeight = FontWeight.SemiBold,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(daysText(d.expiry), color = fd.statusFgOnHero(statusOf(d.expiry)), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(daysText(d.expiry), color = fd.statusFgOnHero(statusOf(d.expiry)), style = TypeScale.sm, fontWeight = FontWeight.ExtraBold)
                         }
                     }
-                    if (attention.size > 3) Text(stringResource(R.string.and_more, attention.size - 3), color = fd.heroMuted, fontSize = 12.sp)
+                    if (attention.size > 3) Text(stringResource(R.string.and_more, attention.size - 3), color = fd.heroMuted, style = TypeScale.xs)
                 }
             }
         }
@@ -429,8 +430,8 @@ private fun HeroStat(modifier: Modifier, value: String, label: String) {
         modifier.clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.08f))
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
-        Text(value, color = fd.heroInk, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-        Text(label, color = fd.heroMuted, fontSize = 11.sp)
+        Text(value, color = fd.heroInk, style = TypeScale.lg, fontWeight = FontWeight.ExtraBold)
+        Text(label, color = fd.heroMuted, style = TypeScale.xs)
     }
 }
 
@@ -438,7 +439,7 @@ private fun HeroStat(modifier: Modifier, value: String, label: String) {
 fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
     val fd = LocalFd.current
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, color = fd.ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+        Text(text, color = fd.ink, fontWeight = FontWeight.ExtraBold, style = TypeScale.lg, modifier = Modifier.weight(1f))
         trailing()
     }
 }

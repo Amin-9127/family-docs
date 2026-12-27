@@ -109,12 +109,19 @@ fun FamilyDocsTheme(dark: Boolean, content: @Composable () -> Unit) {
         outline = c.muted, outlineVariant = c.border,
         error = c.red, onError = Color.White
     )
-    val base = Typography()
-    val typo = base.copy(
-        headlineMedium = base.headlineMedium.copy(fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, letterSpacing = (-0.5).sp),
-        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-        titleMedium = base.titleMedium.copy(fontWeight = FontWeight.Bold),
-        labelLarge = base.labelLarge.copy(fontWeight = FontWeight.Bold)
+    val typo = Typography(
+        displaySmall = TypeScale.xxl.copy(fontWeight = FontWeight.ExtraBold),
+        headlineMedium = TypeScale.xxl.copy(fontWeight = FontWeight.ExtraBold),
+        headlineSmall = TypeScale.xl.copy(fontWeight = FontWeight.Bold),
+        titleLarge = TypeScale.lg.copy(fontWeight = FontWeight.ExtraBold),
+        titleMedium = TypeScale.md.copy(fontWeight = FontWeight.Bold),
+        titleSmall = TypeScale.sm.copy(fontWeight = FontWeight.Bold),
+        bodyLarge = TypeScale.md,
+        bodyMedium = TypeScale.sm,
+        bodySmall = TypeScale.xs,
+        labelLarge = TypeScale.sm.copy(fontWeight = FontWeight.Bold),
+        labelMedium = TypeScale.xs.copy(fontWeight = FontWeight.SemiBold),
+        labelSmall = TypeScale.xs.copy(fontWeight = FontWeight.SemiBold)
     )
     CompositionLocalProvider(LocalFd provides c) {
         MaterialTheme(
@@ -131,7 +138,7 @@ fun FamilyDocsTheme(dark: Boolean, content: @Composable () -> Unit) {
     }
 }
 
-val SmallLabel = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+val SmallLabel = TextStyle(style = TypeScale.xs, fontWeight = FontWeight.SemiBold)
 
 /**
  * 8-point grid. Every spacing, padding, size and corner radius in the UI is a multiple of 8dp,
