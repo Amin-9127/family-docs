@@ -43,6 +43,19 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.aminx.familydocs.R
 import com.aminx.familydocs.data.AppData
+import com.aminx.familydocs.data.Status
+import com.aminx.familydocs.data.statusOf
+import com.aminx.familydocs.ui.daysText
+import com.aminx.familydocs.ui.typeName
+import com.aminx.familydocs.ui.theme.statusBg
+import com.aminx.familydocs.ui.theme.statusFg
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Book
 import com.aminx.familydocs.data.DocTypes
 import com.aminx.familydocs.ui.SectionTitle
 import com.aminx.familydocs.ui.AppViewModel
@@ -72,6 +85,7 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
     val docs = filtered.filter { it.type != DocTypes.OLD_PASSPORT }
     val oldPassports = filtered.filter { it.type == DocTypes.OLD_PASSPORT }.sortedByDescending { it.createdAt }
     var oldCapture by remember { mutableStateOf(false) }
+    var showOld by rememberSaveable { mutableStateOf(false) }
     val oldCap = rememberCapture(vm) { nav.navigate(Routes.form(personId = personId, type = DocTypes.OLD_PASSPORT)) }
 
     Scaffold(
@@ -101,17 +115,34 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
         ) {
             item {
                 FdCard {
+                    Column {
                     Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Avatar(person, 64.dp)
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(person.fullName, color = fd.ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-                            if (person.relation.isNotBlank()) Text(person.relation, color = fd.muted, fontSize = 14.sp)
+                            Text(person.fullName, color = fd.ink, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
                             if (person.primaryCountry.isNotBlank()) Text(
                                 countryLabel(person.primaryCountry), color = fd.accent, fontWeight = FontWeight.SemiBold, fontSize = 14.sp
                             )
-                            Text(stringResource(R.string.doc_count, allDocs.size), color = fd.muted, fontSize = 13.sp)
+                            val sub = listOf(person.relation, stringResource(R.string.doc_count, allDocs.size)).filter { it.isNotBlank() }.joinToString(" · ")
+                            Text(sub, color = fd.muted, fontSize = 13.sp)
                         }
+                    }
+                    val urgent = allDocs.filter { statusOf(it.expiry).let { s -> s == Status.SOON || s == Status.URGENT || s == Status.EXPIRED } }
+                    if (urgent.isNotEmpty()) {
+                        val first = urgent.minByOrNull { it.expiry!! }!!
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 16.dp).clip(RoundedCornerShape(12.dp))
+                                .background(fd.statusBg(statusOf(first.expiry))).padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                stringResource(R.string.person_attention, urgent.size), color = fd.statusFg(statusOf(first.expiry)),
+                                fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, modifier = Modifier.weight(1f)
+                            )
+                            Text(typeName(data, first.type) + " · " + daysText(first.expiry), color = fd.statusFg(statusOf(first.expiry)), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
                     }
                 }
             }
@@ -134,19 +165,29 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
                     Text("★ " + stringResource(R.string.set_primary, countryName(cf)), fontWeight = FontWeight.Bold)
                 }
             }
+            item { SectionTitle(stringResource(R.string.documents) + " (${docs.size})", Modifier.padding(top = 4.dp)) }
             if (docs.isEmpty()) item {
                 Text(stringResource(R.string.empty_docs), color = fd.muted, modifier = Modifier.padding(8.dp))
             }
             items(docs, key = { it.id }) { d -> DocRow(data, d, showPerson = false) { nav.navigate(Routes.doc(d.id)) } }
             item {
-                SectionTitle(stringResource(R.string.old_passports) + " (${oldPassports.size})", Modifier.padding(top = 8.dp)) {
-                    TextButton(onClick = { oldCapture = true }) { Text("+ " + stringResource(R.string.add), fontWeight = FontWeight.Bold) }
+                FdCard(onClick = { showOld = !showOld }) {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Book, null, tint = fd.muted)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.old_passports) + " (${oldPassports.size})", color = fd.ink, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.old_passports_sub), color = fd.muted, fontSize = 12.sp)
+                        }
+                        TextButton(onClick = { oldCapture = true }) { Text("+ " + stringResource(R.string.add), fontWeight = FontWeight.Bold) }
+                        Icon(if (showOld) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, tint = fd.muted)
+                    }
                 }
             }
-            if (oldPassports.isEmpty()) item {
+            if (showOld && oldPassports.isEmpty()) item {
                 Text(stringResource(R.string.old_passports_empty), color = fd.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp))
             }
-            items(oldPassports, key = { it.id }) { d -> DocRow(data, d, showPerson = false) { nav.navigate(Routes.doc(d.id)) } }
+            if (showOld) items(oldPassports, key = { it.id }) { d -> DocRow(data, d, showPerson = false) { nav.navigate(Routes.doc(d.id)) } }
         }
     }
 

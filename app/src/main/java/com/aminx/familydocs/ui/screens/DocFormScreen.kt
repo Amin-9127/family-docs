@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -123,6 +124,30 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
 
     Scaffold(
         containerColor = fd.bg,
+        bottomBar = {
+            Surface(color = fd.bg) {
+                Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 20.dp, vertical = 10.dp)) {
+                    Button(
+                        onClick = {
+                            val pid = personId
+                            when {
+                                pid == null -> error = R.string.err_pick_person
+                                !isOldPassport && hasExpiry && expiry == null -> error = R.string.err_pick_expiry
+                                isNew -> vm.saveNewDoc(pid, type, number, if (hasExpiry && !isOldPassport) expiry else null, reminders, renewOf, country) { id ->
+                                    nav.navigate(Routes.doc(id)) { popUpTo(Routes.MAIN) }
+                                }
+                                else -> {
+                                    vm.updateDoc(existing!!.id, pid, type, number, if (hasExpiry && !isOldPassport) expiry else null, country)
+                                    nav.popBackStack()
+                                }
+                            }
+                        },
+                        enabled = !vm.busy,
+                        modifier = Modifier.fillMaxWidth().height(54.dp)
+                    ) { Text(stringResource(R.string.save), fontWeight = FontWeight.Bold) }
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(if (!isNew) R.string.edit_details else if (renewing != null) R.string.renew else R.string.new_document)) },
@@ -132,13 +157,14 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
         }
     ) { pad ->
         Column(
-            Modifier.padding(pad).fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+            Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             if (isNew && pages.isEmpty()) {
                 Text(stringResource(R.string.manual_hint), color = fd.muted, fontSize = 13.sp)
             }
             if (isNew) {
+                FormLabel(stringResource(R.string.section_pages))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     itemsIndexed(pages) { i, bytes ->
                         Box(Modifier.size(110.dp, 140.dp).clip(RoundedCornerShape(14.dp)).background(fd.surface2)
@@ -206,6 +232,7 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
             }
 
             // Person
+            FormLabel(stringResource(R.string.section_details))
             var personOpen by remember { mutableStateOf(false) }
             ExposedDropdownMenuBox(expanded = personOpen, onExpandedChange = { personOpen = it }) {
                 OutlinedTextField(
@@ -253,6 +280,7 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
                 modifier = Modifier.fillMaxWidth()
             )
 
+            if (!isOldPassport) FormLabel(stringResource(R.string.section_expiry))
             if (isOldPassport) Text(stringResource(R.string.old_passport_hint), color = fd.muted, fontSize = 13.sp)
             if (!isOldPassport) FdCard {
                 Column(Modifier.padding(16.dp)) {
@@ -289,25 +317,7 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
 
             error?.let { Text(stringResource(it), color = fd.red) }
 
-            Button(
-                onClick = {
-                    val pid = personId
-                    when {
-                        pid == null -> error = R.string.err_pick_person
-                        !isOldPassport && hasExpiry && expiry == null -> error = R.string.err_pick_expiry
-                        isNew -> vm.saveNewDoc(pid, type, number, if (hasExpiry && !isOldPassport) expiry else null, reminders, renewOf, country) { id ->
-                            nav.navigate(Routes.doc(id)) { popUpTo(Routes.MAIN) }
-                        }
-                        else -> {
-                            vm.updateDoc(existing!!.id, pid, type, number, if (hasExpiry && !isOldPassport) expiry else null, country)
-                            nav.popBackStack()
-                        }
-                    }
-                },
-                enabled = !vm.busy,
-                modifier = Modifier.fillMaxWidth().height(54.dp)
-            ) { Text(stringResource(R.string.save), fontWeight = FontWeight.Bold) }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(12.dp))
         }
         if (vm.busy) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     }
@@ -330,4 +340,11 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
     }
     if (addMore) CaptureDialog(more) { addMore = false }
     if (showDays) DaysDialog(reminders, onDismiss = { showDays = false }) { reminders = it; showDays = false }
+}
+
+
+@Composable
+private fun FormLabel(text: String) {
+    val fd = LocalFd.current
+    Text(text, color = fd.accent, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
 }

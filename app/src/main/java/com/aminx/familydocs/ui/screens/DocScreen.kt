@@ -1,6 +1,19 @@
 package com.aminx.familydocs.ui.screens
 
 import android.content.ActivityNotFoundException
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Surface
+import androidx.compose.ui.text.style.TextOverflow
+import com.aminx.familydocs.data.Countries
+import com.aminx.familydocs.data.Status
+import com.aminx.familydocs.data.statusOf
+import com.aminx.familydocs.ui.daysText
+import com.aminx.familydocs.ui.theme.statusBg
+import com.aminx.familydocs.ui.theme.statusFg
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -92,46 +105,85 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
     val calTitle = stringResource(R.string.calendar_title, tName, person?.fullName ?: "")
     val calDesc = stringResource(R.string.calendar_desc)
 
+    val status = statusOf(doc.expiry)
+    val isOld = doc.type == com.aminx.familydocs.data.DocTypes.OLD_PASSPORT
     Scaffold(
         containerColor = fd.bg,
         topBar = {
             TopAppBar(
-                title = { Text(tName, maxLines = 1) },
+                title = { Text(person?.fullName ?: tName, maxLines = 1, fontSize = 18.sp) },
                 navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
-                actions = {
-                    if (doc.pages.isNotEmpty()) IconButton(onClick = { nav.navigate(Routes.show(doc.id)) }) { Icon(Icons.Outlined.Fullscreen, stringResource(R.string.quick_show)) }
-                    IconButton(onClick = { vm.shareDoc(doc) }) { Icon(Icons.Outlined.Share, stringResource(R.string.share_pdf)) }
-                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = fd.bg)
             )
         }
     ) { pad ->
         LazyColumn(
             Modifier.padding(pad).fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 40.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            // 1. Status first: what it is and how long it has left
+            item {
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+                        .background(if (doc.expiry != null && !doc.archived) fd.statusBg(status) else fd.surface)
+                        .padding(20.dp)
+                ) {
+                    Text(
+                        (if (doc.country.isNotBlank()) Countries.flag(doc.country) + "  " else "") + tName,
+                        color = fd.ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold
+                    )
+                    if (doc.number.isNotBlank()) Text(doc.number, color = fd.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(14.dp))
+                    when {
+                        isOld -> Text(stringResource(R.string.pages_count, doc.pages.size), color = fd.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                        doc.expiry == null -> Text(stringResource(R.string.no_expiry), color = fd.muted, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                        else -> {
+                            Text(daysText(doc.expiry), color = if (doc.archived) fd.muted else fd.statusFg(status), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp)
+                            Text(
+                                stringResource(if (status == Status.EXPIRED) R.string.expired_since else R.string.expires_on, formatDate(doc.expiry)),
+                                color = fd.ink, fontSize = 14.sp
+                            )
+                        }
+                    }
+                }
+            }
             if (doc.archived) item {
                 Text(
                     stringResource(R.string.archived_banner), color = fd.amber, fontWeight = FontWeight.Bold,
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(fd.amberBg).padding(12.dp)
                 )
             }
+            // 2. Main actions
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(onClick = { vm.shareDoc(doc) }, modifier = Modifier.weight(1f).height(52.dp), shape = RoundedCornerShape(16.dp)) {
+                        Icon(Icons.Outlined.Share, null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.share_pdf), fontWeight = FontWeight.Bold)
+                    }
+                    if (doc.pages.isNotEmpty()) FilledTonalButton(
+                        onClick = { nav.navigate(Routes.show(doc.id)) }, modifier = Modifier.weight(1f).height(52.dp), shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(containerColor = fd.surface2, contentColor = fd.ink)
+                    ) {
+                        Icon(Icons.Outlined.Fullscreen, null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.quick_show), fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+            // 3. Pages
             if (doc.pages.isEmpty()) item {
                 FdCard {
-                    Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.padding(18.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(stringResource(R.string.no_pages), color = fd.muted, fontSize = 13.sp)
-                        if (!doc.archived) {
-                            Spacer(Modifier.height(10.dp))
-                            ActionButton(Icons.Outlined.AddAPhoto, stringResource(R.string.add_pages)) { addPagesDialog = true }
-                        }
                     }
                 }
             }
             if (doc.pages.isNotEmpty()) item {
                 val pager = rememberPagerState { doc.pages.size }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    HorizontalPager(state = pager, pageSpacing = 12.dp, modifier = Modifier.fillMaxWidth().height(260.dp)) { i ->
+                    HorizontalPager(state = pager, pageSpacing = 12.dp, modifier = Modifier.fillMaxWidth().height(240.dp)) { i ->
                         Box(
                             Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).background(fd.surface2)
                                 .clickable { nav.navigate(Routes.show(doc.id)) },
@@ -147,10 +199,37 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
                             }
                         }
                     }
-                    Spacer(Modifier.height(6.dp))
-                    Text(stringResource(R.string.page_of, pager.currentPage + 1, doc.pages.size), color = fd.muted, fontSize = 12.sp)
+                    if (doc.pages.size > 1) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            repeat(doc.pages.size) { i ->
+                                Box(
+                                    Modifier.size(if (i == pager.currentPage) 18.dp else 6.dp, 6.dp).clip(RoundedCornerShape(3.dp))
+                                        .background(if (i == pager.currentPage) fd.accent else fd.muted.copy(alpha = 0.4f))
+                                )
+                            }
+                        }
+                    }
                 }
             }
+            // 4. Secondary actions as equal tiles
+            if (!doc.archived) item {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    ActionTile(Icons.Outlined.Edit, stringResource(R.string.edit)) { nav.navigate(Routes.form(docId = doc.id)) }
+                    ActionTile(Icons.Outlined.AddAPhoto, stringResource(R.string.add_pages)) { addPagesDialog = true }
+                    if (!isOld) ActionTile(Icons.Outlined.Autorenew, stringResource(R.string.renew)) { renewDialog = true }
+                    if (doc.expiry != null) ActionTile(Icons.Outlined.CalendarMonth, stringResource(R.string.calendar_short)) {
+                        try {
+                            vm.externalActivity = true
+                            ctx.startActivity(calendarIntent(calTitle, calDesc, doc.expiry))
+                        } catch (e: ActivityNotFoundException) {
+                            vm.externalActivity = false
+                            vm.toast(R.string.err_no_calendar)
+                        }
+                    }
+                }
+            }
+            // 5. Details
             item {
                 FdCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -158,11 +237,7 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
                         InfoRow(stringResource(R.string.doc_type), tName)
                         InfoRow(stringResource(R.string.country), if (doc.country.isBlank()) "—" else countryLabel(doc.country))
                         InfoRow(stringResource(R.string.doc_number), doc.number.ifBlank { "—" })
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.expiry_date), color = fd.muted, fontSize = 13.sp, modifier = Modifier.width(120.dp))
-                            Text(formatDate(doc.expiry), color = fd.ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            if (doc.expiry != null) StatusChip(doc.expiry)
-                        }
+                        if (!isOld) InfoRow(stringResource(R.string.expiry_date), formatDate(doc.expiry))
                         InfoRow(stringResource(R.string.pages), "${doc.pages.size}")
                     }
                 }
@@ -187,26 +262,6 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
                     }
                 }
             }
-            item {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (!doc.archived) {
-                        ActionButton(Icons.Outlined.Edit, stringResource(R.string.edit_details)) { nav.navigate(Routes.form(docId = doc.id)) }
-                        ActionButton(Icons.Outlined.AddAPhoto, stringResource(R.string.add_pages)) { addPagesDialog = true }
-                        if (doc.type != com.aminx.familydocs.data.DocTypes.OLD_PASSPORT) ActionButton(Icons.Outlined.Autorenew, stringResource(R.string.renew)) { renewDialog = true }
-                        if (doc.expiry != null) ActionButton(Icons.Outlined.CalendarMonth, stringResource(R.string.add_to_calendar)) {
-                            try {
-                                vm.externalActivity = true
-                                ctx.startActivity(calendarIntent(calTitle, calDesc, doc.expiry))
-                            } catch (e: ActivityNotFoundException) {
-                                vm.externalActivity = false
-                                vm.toast(R.string.err_no_calendar)
-                            }
-                        }
-                    }
-                    ActionButton(Icons.Outlined.Share, stringResource(R.string.share_pdf)) { vm.shareDoc(doc) }
-                    ActionButton(Icons.Outlined.Delete, stringResource(R.string.delete)) { confirmDelete = true }
-                }
-            }
             val history = data.history(doc)
             if (history.isNotEmpty()) {
                 item { SectionTitle(stringResource(R.string.history)) }
@@ -222,6 +277,16 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
                                 }
                             }
                         }
+                    }
+                }
+            }
+            // 6. Destructive action last, out of the way
+            item {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    TextButton(onClick = { confirmDelete = true }) {
+                        Icon(Icons.Outlined.Delete, null, tint = fd.red, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.delete_document), color = fd.red, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -262,11 +327,16 @@ private fun InfoRow(label: String, value: String) {
 }
 
 @Composable
-private fun ActionButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun RowScope.ActionTile(icon: ImageVector, label: String, onClick: () -> Unit) {
     val fd = LocalFd.current
-    OutlinedButton(onClick = onClick, shape = RoundedCornerShape(14.dp)) {
-        Icon(icon, null, tint = fd.accent, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(label, color = fd.ink)
+    Surface(
+        onClick = onClick, shape = RoundedCornerShape(16.dp), color = fd.surface,
+        border = BorderStroke(1.dp, fd.border), modifier = Modifier.weight(1f).height(76.dp)
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = Modifier.padding(6.dp)) {
+            Icon(icon, null, tint = fd.accent, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.height(6.dp))
+            Text(label, color = fd.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }

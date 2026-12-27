@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -130,7 +131,7 @@ fun MainScreen(vm: AppViewModel, data: AppData, nav: NavController) {
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
             when (tab) {
-                0 -> HomeTab(vm, data, nav) { tab = 3 }
+                0 -> HomeTab(vm, data, nav) { tab = 1 }
                 1 -> ExpiringTab(data, nav)
                 2 -> ShareTab(vm, data)
                 else -> SettingsTab(vm, data, nav)
@@ -179,12 +180,13 @@ fun PersonDialog(data: AppData, person: Person?, onDismiss: () -> Unit, onSave: 
 private enum class Filter { ALL, SOON, EXPIRED }
 
 @Composable
-private fun HomeTab(vm: AppViewModel, data: AppData, nav: NavController, openSettings: () -> Unit) {
+private fun HomeTab(vm: AppViewModel, data: AppData, nav: NavController, openExpiring: () -> Unit) {
     val fd = LocalFd.current
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(Filter.ALL) }
     var typeFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var addPerson by remember { mutableStateOf(false) }
+    var showFilters by rememberSaveable { mutableStateOf(false) }
     val hour = LocalTime.now().hour
     val greeting = stringResource(
         when { hour < 12 -> R.string.good_morning; hour < 18 -> R.string.good_afternoon; else -> R.string.good_evening }
@@ -221,17 +223,23 @@ private fun HomeTab(vm: AppViewModel, data: AppData, nav: NavController, openSet
                     Text(stringResource(R.string.family_vault), color = fd.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
                 }
                 IconSquare(Icons.Outlined.Lock, stringResource(R.string.lock_app), fd.accent) { vm.lockNow() }
-                Spacer(Modifier.width(8.dp))
-                IconSquare(Icons.Outlined.Settings, stringResource(R.string.tab_settings), fd.ink, openSettings)
+
             }
         }
-        item { HeroCard(data) }
+        item { HeroCard(data, openExpiring) }
         item {
             OutlinedTextField(
                 value = query, onValueChange = { query = it },
                 placeholder = { Text(stringResource(R.string.search_hint)) },
                 leadingIcon = { Icon(Icons.Outlined.Search, null) },
-                trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, stringResource(R.string.clear)) } },
+                trailingIcon = {
+                    Row {
+                        if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, stringResource(R.string.clear)) }
+                        IconButton(onClick = { showFilters = !showFilters }) {
+                            Icon(Icons.Outlined.Tune, stringResource(R.string.filters), tint = if (showFilters || filter != Filter.ALL || typeFilter != null) fd.accent else fd.muted)
+                        }
+                    }
+                },
                 singleLine = true, shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     unfocusedContainerColor = fd.surface, focusedContainerColor = fd.surface,
@@ -240,7 +248,7 @@ private fun HomeTab(vm: AppViewModel, data: AppData, nav: NavController, openSet
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        item {
+        if (showFilters || filter != Filter.ALL || typeFilter != null) item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { FdFilterChip(filter == Filter.ALL && typeFilter == null, stringResource(R.string.filter_all)) { filter = Filter.ALL; typeFilter = null } }
                 item { FdFilterChip(filter == Filter.SOON, stringResource(R.string.filter_expiring)) { filter = if (filter == Filter.SOON) Filter.ALL else Filter.SOON } }
@@ -321,7 +329,25 @@ private fun ExpiringTab(data: AppData, nav: NavController) {
             }
         }
         if (docs.isEmpty()) item { Text(stringResource(R.string.nothing_expiring), color = fd.muted) }
-        items(docs, key = { it.id }) { d -> DocRow(data, d, showPerson = true) { nav.navigate(Routes.doc(d.id)) } }
+        val groups = listOf(
+            Triple(R.string.group_expired, fd.red, docs.filter { statusOf(it.expiry) == Status.EXPIRED }),
+            Triple(R.string.group_30, fd.red, docs.filter { statusOf(it.expiry) == Status.URGENT }),
+            Triple(R.string.group_90, fd.amber, docs.filter { statusOf(it.expiry) == Status.SOON }),
+            Triple(R.string.group_later, fd.green, docs.filter { statusOf(it.expiry) == Status.VALID })
+        )
+        groups.forEach { (title, color, list) ->
+            if (list.isNotEmpty()) {
+                item(key = "h$title") {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                        com.aminx.familydocs.ui.Dot(color, 10.dp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(title), color = fd.ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text("${list.size}", color = fd.muted, fontWeight = FontWeight.Bold)
+                    }
+                }
+                items(list, key = { it.id }) { d -> DocRow(data, d, showPerson = true) { nav.navigate(Routes.doc(d.id)) } }
+            }
+        }
     }
 }
 

@@ -11,6 +11,7 @@
     <string name="after_minutes">بعد %1$d دقيقة</string>
     <string name="allow_notifications">السماح بالإشعارات</string>
     <string name="allow_notifications_sub">مطلوب لتذكيرات التجديد</string>
+    <string name="and_more">+%1$d أخرى في صفحة الانتهاء</string>
     <string name="app_name">مستندات العائلة</string>
     <string name="appearance">المظهر</string>
     <string name="archived_banner">نسخة قديمة، تم استبدالها بالتجديد</string>
@@ -25,6 +26,7 @@
     <string name="backup_password">كلمة مرور النسخة</string>
     <string name="built_in_types">الأنواع المضمّنة</string>
     <string name="calendar_desc">تذكير تجديد من مستندات العائلة</string>
+    <string name="calendar_short">التقويم</string>
     <string name="calendar_title">انتهاء %1$s – %2$s</string>
     <string name="cancel">إلغاء</string>
     <string name="channel_reminders">تذكيرات التجديد</string>
@@ -45,6 +47,7 @@
     <string name="delete">حذف</string>
     <string name="delete_doc_msg">سيتم حذف المستند وصفحاته وسجله من هذا الهاتف.</string>
     <string name="delete_doc_q">حذف المستند؟</string>
+    <string name="delete_document">حذف المستند</string>
     <string name="delete_page">حذف هذه الصفحة؟</string>
     <string name="delete_person_msg">سيتم حذف %1$s ومستنداته (%2$d).</string>
     <string name="delete_person_q">حذف الشخص؟</string>
@@ -83,6 +86,8 @@
     <string name="err_wrong_backup_password">كلمة مرور خاطئة أو ملف تالف</string>
     <string name="expired">منتهي</string>
     <string name="expired_on">الانتهاء: %1$s</string>
+    <string name="expired_since">انتهى في %1$s</string>
+    <string name="expires_on">ينتهي في %1$s</string>
     <string name="expiring_sub">كل المستندات، الأقرب انتهاءً أولاً</string>
     <string name="expiry_date">تاريخ الانتهاء</string>
     <string name="export_all_name">مستندات العائلة %1$s</string>
@@ -93,6 +98,7 @@
     <string name="filter_all">الكل</string>
     <string name="filter_expired">منتهية</string>
     <string name="filter_expiring">قريبة الانتهاء</string>
+    <string name="filters">عوامل التصفية</string>
     <string name="fingerprint">البصمة</string>
     <string name="fingerprint_sub">افتح ببصمتك أو وجهك</string>
     <string name="fingerprint_unavailable">غير مفعّلة على هذا الهاتف</string>
@@ -107,6 +113,10 @@
     <string name="good_afternoon">مساء الخير</string>
     <string name="good_evening">مساء الخير</string>
     <string name="good_morning">صباح الخير</string>
+    <string name="group_30">خلال 30 يوماً</string>
+    <string name="group_90">خلال 90 يوماً</string>
+    <string name="group_expired">منتهية</string>
+    <string name="group_later">لاحقاً</string>
     <string name="has_expiry">له تاريخ انتهاء</string>
     <string name="hero_all_good">كل المستندات سارية</string>
     <string name="hero_all_good_sub">لا شيء ينتهي خلال 90 يوماً</string>
@@ -145,6 +155,7 @@
     <string name="old_passport_hint">تُحفظ الجوازات القديمة من أجل صفحات التأشيرات والأختام، ولا تصلها تذكيرات انتهاء.</string>
     <string name="old_passports">الجوازات القديمة</string>
     <string name="old_passports_empty">أضف الجوازات القديمة للاحتفاظ بصفحات التأشيرات والأختام.</string>
+    <string name="old_passports_sub">صفحات التأشيرات والأختام</string>
     <string name="page_first">1 · التفاصيل</string>
     <string name="page_of">صفحة %1$d من %2$d</string>
     <string name="pages">الصفحات</string>
@@ -155,6 +166,7 @@
     <string name="password_sub">6 أحرف على الأقل</string>
     <string name="people">الأشخاص</string>
     <string name="person">الشخص</string>
+    <string name="person_attention">%1$d بحاجة لانتباه</string>
     <string name="person_sub">%1$s · %2$d مستند</string>
     <string name="pick_expiry">اختر تاريخ الانتهاء</string>
     <string name="pin">رمز PIN</string>
@@ -185,6 +197,9 @@
     <string name="scan_hint">امسح الوجه والظهر ليكونا في ملف PDF واحد.</string>
     <string name="search_country">ابحث عن دولة</string>
     <string name="search_hint">ابحث بالاسم أو النوع أو الرقم</string>
+    <string name="section_details">التفاصيل</string>
+    <string name="section_expiry">الانتهاء والتذكيرات</string>
+    <string name="section_pages">الصفحات</string>
     <string name="security">الأمان</string>
     <string name="select_all">تحديد الكل</string>
     <string name="select_none">إلغاء التحديد</string>

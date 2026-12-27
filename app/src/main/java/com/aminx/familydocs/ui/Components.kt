@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -203,19 +204,28 @@ fun StatusChip(expiry: LocalDate?, text: String = daysText(expiry)) {
 }
 
 @Composable
-fun Avatar(person: Person, size: Dp = 48.dp) {
+fun Avatar(person: Person, size: Dp = 48.dp, status: Status? = null) {
+    val fd = LocalFd.current
     val color = AvatarColors[person.colorIndex.mod(AvatarColors.size)]
-    Box(
-        Modifier
-            .size(size)
-            .clip(RoundedCornerShape(size / 3))
-            .background(color.copy(alpha = 0.16f)),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            initialsOf(person.fullName), color = color, fontWeight = FontWeight.ExtraBold,
-            fontSize = (size.value / 3).sp
-        )
+    Box(Modifier.size(size)) {
+        Box(
+            Modifier
+                .size(size)
+                .clip(RoundedCornerShape(size / 3))
+                .background(color.copy(alpha = 0.16f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                initialsOf(person.fullName), color = color, fontWeight = FontWeight.ExtraBold,
+                fontSize = (size.value / 3).sp
+            )
+        }
+        if (status != null && status != Status.NONE && status != Status.VALID) {
+            Box(
+                Modifier.align(Alignment.BottomEnd).offset(x = 3.dp, y = 3.dp).size(16.dp).clip(CircleShape)
+                    .background(fd.surface).padding(3.dp).clip(CircleShape).background(fd.statusFg(status))
+            )
+        }
     }
 }
 
@@ -239,11 +249,11 @@ fun PersonCard(data: AppData, person: Person, onClick: () -> Unit) {
     val next = docs.firstOrNull { it.expiry != null }
     FdCard(onClick = onClick) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Avatar(person)
+            Avatar(person, status = next?.let { statusOf(it.expiry) })
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    person.fullName, color = fd.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                    person.fullName, color = fd.ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 if (person.primaryCountry.isNotBlank()) Text(
@@ -330,7 +340,7 @@ fun BytesImage(bytes: ByteArray, maxDim: Int, modifier: Modifier, scale: Content
 }
 
 @Composable
-fun HeroCard(data: AppData) {
+fun HeroCard(data: AppData, onOpen: () -> Unit) {
     val fd = LocalFd.current
     val active = data.docs.filter { !it.archived && it.expiry != null }
     val attention = active.filter { statusOf(it.expiry) in setOf(Status.SOON, Status.URGENT, Status.EXPIRED) }
@@ -342,6 +352,7 @@ fun HeroCard(data: AppData) {
             .clip(RoundedCornerShape(26.dp))
             .background(Brush.linearGradient(listOf(fd.heroStart, fd.heroEnd)))
             .border(1.dp, fd.heroBorder, RoundedCornerShape(26.dp))
+            .clickable(onClick = onOpen)
     ) {
         Canvas(Modifier.matchParentSize()) {
             drawCircle(Color.White.copy(alpha = 0.06f), radius = 95.dp.toPx(), center = Offset(size.width, 0f), style = Stroke(1.dp.toPx()))
@@ -349,54 +360,66 @@ fun HeroCard(data: AppData) {
         }
         Column(Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(76.dp), contentAlignment = Alignment.Center) {
-                    Canvas(Modifier.size(76.dp)) {
-                        val sw = 7.dp.toPx()
+                Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.size(64.dp)) {
+                        val sw = 6.dp.toPx()
                         val inset = sw / 2
                         val arcSize = Size(size.width - sw, size.height - sw)
                         drawArc(Color.White.copy(alpha = 0.16f), 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(sw))
                         drawArc(fd.accent, -90f, 360f * fraction, false, Offset(inset, inset), arcSize, style = Stroke(sw, cap = StrokeCap.Round))
                     }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("${attention.size}", color = fd.heroInk, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(stringResource(R.string.of_total, active.size), color = fd.heroMuted, fontSize = 10.sp)
-                    }
+                    Text("${attention.size}", color = fd.heroInk, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                 }
-                Spacer(Modifier.width(16.dp))
-                Column {
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
                     Text(
                         if (attention.isEmpty()) stringResource(R.string.hero_all_good)
                         else stringResource(R.string.hero_need_renewal, attention.size),
-                        color = fd.heroInk, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold
+                        color = fd.heroInk, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold
                     )
-                    Spacer(Modifier.height(4.dp))
-                    val first = attention.firstOrNull()
                     Text(
-                        if (first == null) stringResource(R.string.hero_all_good_sub)
-                        else stringResource(
-                            R.string.hero_next, data.person(first.personId)?.fullName ?: "",
-                            typeName(data, first.type), daysText(first.expiry)
-                        ),
-                        color = fd.heroMuted, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
+                        stringResource(R.string.stats_line, data.persons.size, data.docs.count { !it.archived }),
+                        color = fd.heroMuted, fontSize = 12.sp
                     )
                 }
+                Icon(Icons.Outlined.Shield, stringResource(R.string.encrypted_on_device), tint = fd.accent, modifier = Modifier.size(22.dp))
             }
-            Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HeroStat(Modifier.weight(1f), "${data.persons.size}", stringResource(R.string.people))
-                HeroStat(Modifier.weight(1f), "${data.docs.count { !it.archived }}", stringResource(R.string.documents))
-                Row(
-                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.08f))
-                        .padding(horizontal = 10.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Outlined.Shield, null, tint = fd.accent, modifier = Modifier.size(22.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.encrypted_on_device), color = fd.heroMuted, fontSize = 11.sp, lineHeight = 13.sp)
+            if (attention.isEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Text(stringResource(R.string.hero_all_good_sub), color = fd.heroMuted, fontSize = 13.sp)
+            } else {
+                Spacer(Modifier.height(14.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    attention.take(3).forEach { d ->
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.07f))
+                                .padding(horizontal = 12.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Dot(fd.statusFgOnHero(statusOf(d.expiry)))
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                (data.person(d.personId)?.fullName ?: "") + " · " + typeName(data, d.type),
+                                color = fd.heroInk, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(daysText(d.expiry), color = fd.statusFgOnHero(statusOf(d.expiry)), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                    }
+                    if (attention.size > 3) Text(stringResource(R.string.and_more, attention.size - 3), color = fd.heroMuted, fontSize = 12.sp)
                 }
             }
         }
     }
+}
+
+/** Status colours that stay readable on the navy hero in both themes. */
+private fun com.aminx.familydocs.ui.theme.FdColors.statusFgOnHero(s: Status): Color = when (s) {
+    Status.VALID -> Color(0xFF7CE9BF)
+    Status.SOON -> Color(0xFFF5C56E)
+    Status.URGENT, Status.EXPIRED -> Color(0xFFF7A3A3)
+    Status.NONE -> heroMuted
 }
 
 @Composable

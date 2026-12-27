@@ -11,6 +11,7 @@
     <string name="after_minutes">After %1$d min</string>
     <string name="allow_notifications">Allow notifications</string>
     <string name="allow_notifications_sub">Needed for renewal reminders</string>
+    <string name="and_more">+%1$d more in Expiring</string>
     <string name="app_name">Family Docs</string>
     <string name="appearance">Appearance</string>
     <string name="archived_banner">Old version, replaced by a renewal</string>
@@ -25,6 +26,7 @@
     <string name="backup_password">Backup password</string>
     <string name="built_in_types">Built-in types</string>
     <string name="calendar_desc">Renewal reminder from Family Docs</string>
+    <string name="calendar_short">Calendar</string>
     <string name="calendar_title">%1$s expires – %2$s</string>
     <string name="cancel">Cancel</string>
     <string name="channel_reminders">Renewal reminders</string>
@@ -45,6 +47,7 @@
     <string name="delete">Delete</string>
     <string name="delete_doc_msg">This deletes the document, its pages and its history from this phone.</string>
     <string name="delete_doc_q">Delete document?</string>
+    <string name="delete_document">Delete document</string>
     <string name="delete_page">Delete this page?</string>
     <string name="delete_person_msg">%1$s and their %2$d documents will be deleted.</string>
     <string name="delete_person_q">Delete person?</string>
@@ -83,6 +86,8 @@
     <string name="err_wrong_backup_password">Wrong password or damaged file</string>
     <string name="expired">Expired</string>
     <string name="expired_on">Expiry: %1$s</string>
+    <string name="expired_since">Expired on %1$s</string>
+    <string name="expires_on">Expires %1$s</string>
     <string name="expiring_sub">Every document, soonest expiry first</string>
     <string name="expiry_date">Expiry date</string>
     <string name="export_all_name">Family documents %1$s</string>
@@ -93,6 +98,7 @@
     <string name="filter_all">All</string>
     <string name="filter_expired">Expired</string>
     <string name="filter_expiring">Expiring</string>
+    <string name="filters">Filters</string>
     <string name="fingerprint">Fingerprint</string>
     <string name="fingerprint_sub">Unlock with your fingerprint or face</string>
     <string name="fingerprint_unavailable">Not set up on this phone</string>
@@ -107,6 +113,10 @@
     <string name="good_afternoon">Good afternoon</string>
     <string name="good_evening">Good evening</string>
     <string name="good_morning">Good morning</string>
+    <string name="group_30">Within 30 days</string>
+    <string name="group_90">Within 90 days</string>
+    <string name="group_expired">Expired</string>
+    <string name="group_later">Later</string>
     <string name="has_expiry">Has an expiry date</string>
     <string name="hero_all_good">All documents valid</string>
     <string name="hero_all_good_sub">Nothing expires in the next 90 days</string>
@@ -145,6 +155,7 @@
     <string name="old_passport_hint">Old passports are kept for their visa and stamp pages. They have no expiry reminders.</string>
     <string name="old_passports">Old passports</string>
     <string name="old_passports_empty">Add old passports to keep their visa and stamp pages.</string>
+    <string name="old_passports_sub">Visa and stamp pages</string>
     <string name="page_first">1 · details</string>
     <string name="page_of">Page %1$d of %2$d</string>
     <string name="pages">Pages</string>
@@ -155,6 +166,7 @@
     <string name="password_sub">At least 6 characters</string>
     <string name="people">People</string>
     <string name="person">Person</string>
+    <string name="person_attention">%1$d need attention</string>
     <string name="person_sub">%1$s · %2$d docs</string>
     <string name="pick_expiry">Pick expiry date</string>
     <string name="pin">PIN</string>
@@ -185,6 +197,9 @@
     <string name="scan_hint">Scan front and back to keep both pages in one PDF.</string>
     <string name="search_country">Search country</string>
     <string name="search_hint">Search names, types, numbers</string>
+    <string name="section_details">Details</string>
+    <string name="section_expiry">Expiry and reminders</string>
+    <string name="section_pages">Pages</string>
     <string name="security">Security</string>
     <string name="select_all">Select all</string>
     <string name="select_none">Select none</string>
