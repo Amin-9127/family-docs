@@ -138,7 +138,18 @@ fun FamilyDocsTheme(dark: Boolean, content: @Composable () -> Unit) {
     }
 }
 
-val SmallLabel = TextStyle(style = TypeScale.xs, fontWeight = FontWeight.SemiBold)
+/**
+ * Type scale: six steps, roughly x1.25, every line height on the 4/8dp grid.
+ * xs 12/16 captions · sm 14/20 secondary text · md 16/24 body · lg 20/28 titles · xl 24/32 headings · xxl 32/40 screen titles and key numbers.
+ */
+object TypeScale {
+    val xs = TextStyle(fontSize = 12.sp, lineHeight = 16.sp)
+    val sm = TextStyle(fontSize = 14.sp, lineHeight = 20.sp)
+    val md = TextStyle(fontSize = 16.sp, lineHeight = 24.sp)
+    val lg = TextStyle(fontSize = 20.sp, lineHeight = 28.sp)
+    val xl = TextStyle(fontSize = 24.sp, lineHeight = 32.sp)
+    val xxl = TextStyle(fontSize = 32.sp, lineHeight = 40.sp)
+}
 
 /**
  * 8-point grid. Every spacing, padding, size and corner radius in the UI is a multiple of 8dp,
