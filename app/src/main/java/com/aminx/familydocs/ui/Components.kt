@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -343,6 +344,30 @@ fun BytesImage(bytes: ByteArray, maxDim: Int, modifier: Modifier, scale: Content
     else Box(modifier.background(fd.surface2))
 }
 
+
+/** Frosted glass layer: a light gradient tint plus a highlight edge that fades from top-left. */
+fun Modifier.glass(shape: Shape, strength: Float = 1f): Modifier = this
+    .clip(shape)
+    .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f * strength), Color.White.copy(alpha = 0.06f * strength))))
+    .border(
+        1.dp,
+        Brush.linearGradient(listOf(Color.White.copy(alpha = 0.38f * strength), Color.White.copy(alpha = 0.06f * strength), Color.White.copy(alpha = 0.14f * strength))),
+        shape
+    )
+
+/** Glass for bars that float over app content in either theme. */
+fun Modifier.glassBar(fd: com.aminx.familydocs.ui.theme.FdColors, shape: Shape): Modifier = this
+    .clip(shape)
+    .background(Brush.verticalGradient(listOf(fd.surface2.copy(alpha = 0.92f), fd.surface.copy(alpha = 0.86f))))
+    .border(
+        1.dp,
+        Brush.verticalGradient(
+            if (fd.dark) listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.04f))
+            else listOf(Color.White, fd.ink.copy(alpha = 0.10f))
+        ),
+        shape
+    )
+
 /** Lets a child of a padded list reach both screen edges. */
 fun Modifier.bleedHorizontal(bleed: Dp): Modifier = layout { measurable, constraints ->
     val px = bleed.roundToPx()
@@ -366,11 +391,14 @@ fun HomeHero(data: AppData, greeting: String, onLock: () -> Unit, onOpen: () -> 
             .clip(shape)
             .background(Brush.verticalGradient(listOf(fd.heroStart, fd.heroEnd)))
     ) {
+        // Back layer: soft colour glows the glass panels sit on
         Canvas(Modifier.matchParentSize()) {
-            val c = Offset(size.width, size.height * 0.15f)
-            drawCircle(fd.accent.copy(alpha = 0.10f), radius = 160.dp.toPx(), center = c, style = Stroke(1.dp.toPx()))
-            drawCircle(fd.accent.copy(alpha = 0.10f), radius = 112.dp.toPx(), center = c, style = Stroke(1.dp.toPx()))
-            drawCircle(fd.accent.copy(alpha = 0.10f), radius = 64.dp.toPx(), center = c, style = Stroke(1.dp.toPx()))
+            val gold = Offset(size.width * 0.92f, size.height * 0.10f)
+            drawCircle(Brush.radialGradient(listOf(fd.accent.copy(alpha = 0.45f), Color.Transparent), center = gold, radius = size.width * 0.55f), radius = size.width * 0.55f, center = gold)
+            val blue = Offset(size.width * 0.05f, size.height * 0.85f)
+            drawCircle(Brush.radialGradient(listOf(Color(0xFF3B82F6).copy(alpha = 0.40f), Color.Transparent), center = blue, radius = size.width * 0.6f), radius = size.width * 0.6f, center = blue)
+            val teal = Offset(size.width * 0.55f, size.height * 0.55f)
+            drawCircle(Brush.radialGradient(listOf(Color(0xFF14B8A6).copy(alpha = 0.18f), Color.Transparent), center = teal, radius = size.width * 0.35f), radius = size.width * 0.35f, center = teal)
         }
         Column(Modifier.statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 32.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -379,8 +407,8 @@ fun HomeHero(data: AppData, greeting: String, onLock: () -> Unit, onOpen: () -> 
                     Text(stringResource(R.string.family_vault), color = fd.heroInk, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold)
                 }
                 Surface(
-                    onClick = onLock, shape = RoundedCornerShape(16.dp), color = Color.White.copy(alpha = 0.10f),
-                    modifier = Modifier.size(48.dp)
+                    onClick = onLock, shape = RoundedCornerShape(16.dp), color = Color.Transparent,
+                    modifier = Modifier.size(48.dp).glass(RoundedCornerShape(16.dp))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Outlined.Lock, stringResource(R.string.lock_app), tint = fd.accent, modifier = Modifier.size(24.dp))
@@ -388,8 +416,9 @@ fun HomeHero(data: AppData, greeting: String, onLock: () -> Unit, onOpen: () -> 
                 }
             }
             Spacer(Modifier.height(24.dp))
+            Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp)).clickable(onClick = onOpen).padding(16.dp)) {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable(onClick = onOpen).padding(vertical = 4.dp),
+                Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
@@ -427,8 +456,8 @@ fun HomeHero(data: AppData, greeting: String, onLock: () -> Unit, onOpen: () -> 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     attention.take(3).forEach { d ->
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.08f))
-                                .clickable(onClick = onOpen).padding(horizontal = 16.dp, vertical = 8.dp),
+                            Modifier.fillMaxWidth().glass(RoundedCornerShape(16.dp), 0.9f)
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Dot(fd.statusFgOnHero(statusOf(d.expiry)))
@@ -444,6 +473,7 @@ fun HomeHero(data: AppData, greeting: String, onLock: () -> Unit, onOpen: () -> 
                     }
                     if (attention.size > 3) Text(stringResource(R.string.and_more, attention.size - 3), color = fd.heroMuted, style = TypeScale.xs)
                 }
+            }
             }
         }
     }

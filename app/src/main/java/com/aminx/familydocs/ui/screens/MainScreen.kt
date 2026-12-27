@@ -1,6 +1,17 @@
 package com.aminx.familydocs.ui.screens
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.Surface
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.aminx.familydocs.ui.glassBar
 import com.aminx.familydocs.ui.theme.TypeScale
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -109,47 +120,65 @@ fun MainScreen(vm: AppViewModel, data: AppData, nav: NavController) {
     var needPerson by remember { mutableStateOf(false) }
     val capture = rememberCapture(vm) { nav.navigate(Routes.form()) }
 
-    Scaffold(
-        containerColor = fd.bg,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            NavigationBar(containerColor = fd.surface, tonalElevation = 0.dp) {
-                val colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = fd.accent, selectedTextColor = fd.accent,
-                    indicatorColor = fd.accent.copy(alpha = 0.14f),
-                    unselectedIconColor = fd.muted, unselectedTextColor = fd.muted
-                )
-                NavigationBarItem(tab == 0, { tab = 0 }, { Icon(if (tab == 0) Icons.Filled.Home else Icons.Outlined.Home, null) }, label = { Text(stringResource(R.string.tab_home)) }, colors = colors)
-                NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Outlined.Notifications, null) }, label = { Text(stringResource(R.string.tab_expiring)) }, colors = colors)
-                NavigationBarItem(false, {}, {}, enabled = false)
-                NavigationBarItem(tab == 2, { tab = 2 }, { Icon(Icons.Outlined.Share, null) }, label = { Text(stringResource(R.string.tab_share)) }, colors = colors)
-                NavigationBarItem(tab == 3, { tab = 3 }, { Icon(Icons.Outlined.Settings, null) }, label = { Text(stringResource(R.string.tab_settings)) }, colors = colors)
+    Box(Modifier.fillMaxSize().background(fd.bg)) {
+        when (tab) {
+            0 -> HomeTab(vm, data, nav) { tab = 1 }
+            1 -> ExpiringTab(data, nav)
+            2 -> ShareTab(vm, data)
+            else -> SettingsTab(vm, data, nav)
+        }
+        if (vm.busy) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+
+        // Floating glass navigation: content scrolls underneath it
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth().height(72.dp)
+                    .shadow(16.dp, RoundedCornerShape(32.dp), ambientColor = Color.Black, spotColor = Color.Black)
+                    .glassBar(fd, RoundedCornerShape(32.dp)),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                GlassTab(Modifier.weight(1f), tab == 0, if (tab == 0) Icons.Filled.Home else Icons.Outlined.Home, stringResource(R.string.tab_home)) { tab = 0 }
+                GlassTab(Modifier.weight(1f), tab == 1, Icons.Outlined.Notifications, stringResource(R.string.tab_expiring)) { tab = 1 }
+                Spacer(Modifier.width(72.dp))
+                GlassTab(Modifier.weight(1f), tab == 2, Icons.Outlined.Share, stringResource(R.string.tab_share)) { tab = 2 }
+                GlassTab(Modifier.weight(1f), tab == 3, Icons.Outlined.Settings, stringResource(R.string.tab_settings)) { tab = 3 }
             }
-        },
-        floatingActionButton = {
-            FloatingActionButton(
+            Surface(
                 onClick = { if (data.persons.isEmpty()) needPerson = true else showCapture = true },
-                containerColor = fd.accent, contentColor = fd.onAccent,
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier.size(64.dp).offset(y = 48.dp)
-            ) { Icon(Icons.Outlined.DocumentScanner, stringResource(R.string.scan_document), modifier = Modifier.size(32.dp)) }
-        },
-        floatingActionButtonPosition = FabPosition.Center
-    ) { pad ->
-        Box(Modifier.padding(pad).fillMaxSize()) {
-            when (tab) {
-                0 -> HomeTab(vm, data, nav) { tab = 1 }
-                1 -> ExpiringTab(data, nav)
-                2 -> ShareTab(vm, data)
-                else -> SettingsTab(vm, data, nav)
+                shape = RoundedCornerShape(24.dp), color = fd.accent, contentColor = fd.onAccent,
+                shadowElevation = 8.dp,
+                modifier = Modifier.align(Alignment.TopCenter).offset(y = (-16).dp).size(64.dp)
+                    .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0f))), RoundedCornerShape(24.dp))
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.DocumentScanner, stringResource(R.string.scan_document), modifier = Modifier.size(32.dp))
+                }
             }
-            if (vm.busy) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         }
     }
     if (showCapture) CaptureDialog(capture, onManual = { vm.startManual(); nav.navigate(Routes.form(manual = true)) }) { showCapture = false }
     if (needPerson) PersonDialog(data, null, onDismiss = { needPerson = false }) { name, rel, country ->
         needPerson = false
         vm.addPerson(name, rel, country) { showCapture = true }
+    }
+}
+
+@Composable
+private fun GlassTab(modifier: Modifier, selected: Boolean, icon: ImageVector, label: String, onClick: () -> Unit) {
+    val fd = LocalFd.current
+    Column(
+        modifier.fillMaxHeight().clip(RoundedCornerShape(24.dp)).clickable(onClick = onClick).padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+    ) {
+        Box(
+            Modifier.clip(RoundedCornerShape(16.dp)).background(if (selected) fd.accent.copy(alpha = 0.18f) else Color.Transparent)
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+        ) { Icon(icon, null, tint = if (selected) fd.accent else fd.muted, modifier = Modifier.size(24.dp)) }
+        Spacer(Modifier.height(4.dp))
+        Text(label, color = if (selected) fd.accent else fd.muted, style = TypeScale.xs, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
     }
 }
 
@@ -229,7 +258,7 @@ private fun HomeTab(vm: AppViewModel, data: AppData, nav: NavController, openExp
     }
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 0.dp, bottom = 64.dp),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 0.dp, bottom = 136.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item { Box(Modifier.bleedHorizontal(24.dp)) { HomeHero(data, greeting, onLock = { vm.lockNow() }, onOpen = openExpiring) } }
@@ -321,7 +350,7 @@ private fun ExpiringTab(data: AppData, nav: NavController) {
     }.sortedBy { it.expiry }
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 64.dp),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 136.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item { Text(stringResource(R.string.tab_expiring), color = fd.ink, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold) }
@@ -368,7 +397,7 @@ private fun ShareTab(vm: AppViewModel, data: AppData) {
 
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 64.dp),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 136.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item { Text(stringResource(R.string.tab_share), color = fd.ink, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold) }

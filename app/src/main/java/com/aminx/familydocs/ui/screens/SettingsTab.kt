@@ -94,7 +94,7 @@ fun SettingsTab(vm: AppViewModel, data: AppData, nav: NavController) {
 
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 64.dp),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 136.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item { Text(stringResource(R.string.tab_settings), color = fd.ink, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold) }
