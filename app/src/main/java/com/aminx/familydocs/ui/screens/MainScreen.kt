@@ -86,7 +86,12 @@ import com.aminx.familydocs.ui.CountryField
 import com.aminx.familydocs.data.Countries
 import com.aminx.familydocs.ui.DocRow
 import com.aminx.familydocs.ui.FdCard
-import com.aminx.familydocs.ui.HeroCard
+import com.aminx.familydocs.ui.HomeHero
+import com.aminx.familydocs.ui.bleedHorizontal
+import com.aminx.familydocs.ui.findActivity
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.runtime.DisposableEffect
+import androidx.core.view.WindowCompat
 import com.aminx.familydocs.ui.IconSquare
 import com.aminx.familydocs.ui.PersonCard
 import com.aminx.familydocs.ui.Routes
@@ -106,6 +111,7 @@ fun MainScreen(vm: AppViewModel, data: AppData, nav: NavController) {
 
     Scaffold(
         containerColor = fd.bg,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             NavigationBar(containerColor = fd.surface, tonalElevation = 0.dp) {
                 val colors = NavigationBarItemDefaults.colors(
@@ -212,22 +218,21 @@ private fun HomeTab(vm: AppViewModel, data: AppData, nav: NavController, openExp
         matchesQ && matchesF && (typeFilter == null || d.type == typeFilter)
     }.sortedWith(AppData.expiryOrder)
 
+    val view = androidx.compose.ui.platform.LocalView.current
+    val activity = androidx.compose.ui.platform.LocalContext.current.findActivity()
+    val dark = vm.prefs.darkMode
+    DisposableEffect(dark) {
+        // The hero is navy in both themes, so status bar icons stay light while it shows
+        val c = WindowCompat.getInsetsController(activity.window, view)
+        c.isAppearanceLightStatusBars = false
+        onDispose { c.isAppearanceLightStatusBars = !dark }
+    }
     LazyColumn(
-        Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 64.dp),
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 0.dp, bottom = 64.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(greeting, color = fd.muted, style = TypeScale.sm, fontWeight = FontWeight.SemiBold)
-                    Text(stringResource(R.string.family_vault), color = fd.ink, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold)
-                }
-                IconSquare(Icons.Outlined.Lock, stringResource(R.string.lock_app), fd.accent) { vm.lockNow() }
-
-            }
-        }
-        item { HeroCard(data, openExpiring) }
+        item { Box(Modifier.bleedHorizontal(24.dp)) { HomeHero(data, greeting, onLock = { vm.lockNow() }, onOpen = openExpiring) } }
         item {
             OutlinedTextField(
                 value = query, onValueChange = { query = it },
@@ -314,11 +319,21 @@ private fun ExpiringTab(data: AppData, nav: NavController) {
             else -> true
         }
     }.sortedBy { it.expiry }
+    val view = androidx.compose.ui.platform.LocalView.current
+    val activity = androidx.compose.ui.platform.LocalContext.current.findActivity()
+    val dark = vm.prefs.darkMode
+    DisposableEffect(dark) {
+        // The hero is navy in both themes, so status bar icons stay light while it shows
+        val c = WindowCompat.getInsetsController(activity.window, view)
+        c.isAppearanceLightStatusBars = false
+        onDispose { c.isAppearanceLightStatusBars = !dark }
+    }
     LazyColumn(
-        Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 64.dp),
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 0.dp, bottom = 64.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        item { Box(Modifier.bleedHorizontal(24.dp)) { HomeHero(data, greeting, onLock = { vm.lockNow() }, onOpen = openExpiring) } }
         item { Text(stringResource(R.string.tab_expiring), color = fd.ink, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold) }
         item { Text(stringResource(R.string.expiring_sub), color = fd.muted, style = TypeScale.sm) }
         item {
@@ -361,11 +376,21 @@ private fun ShareTab(vm: AppViewModel, data: AppData) {
     val allDocs = data.persons.flatMap { data.activeDocs(it.id) }
     val count = allDocs.count { selected[it.id] == true }
 
+    val view = androidx.compose.ui.platform.LocalView.current
+    val activity = androidx.compose.ui.platform.LocalContext.current.findActivity()
+    val dark = vm.prefs.darkMode
+    DisposableEffect(dark) {
+        // The hero is navy in both themes, so status bar icons stay light while it shows
+        val c = WindowCompat.getInsetsController(activity.window, view)
+        c.isAppearanceLightStatusBars = false
+        onDispose { c.isAppearanceLightStatusBars = !dark }
+    }
     LazyColumn(
-        Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 64.dp),
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 0.dp, bottom = 64.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        item { Box(Modifier.bleedHorizontal(24.dp)) { HomeHero(data, greeting, onLock = { vm.lockNow() }, onOpen = openExpiring) } }
         item { Text(stringResource(R.string.tab_share), color = fd.ink, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold) }
         item { Text(stringResource(R.string.share_sub), color = fd.muted, style = TypeScale.sm) }
         item {

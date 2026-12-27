@@ -23,6 +23,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -340,27 +343,55 @@ fun BytesImage(bytes: ByteArray, maxDim: Int, modifier: Modifier, scale: Content
     else Box(modifier.background(fd.surface2))
 }
 
+/** Lets a child of a padded list reach both screen edges. */
+fun Modifier.bleedHorizontal(bleed: Dp): Modifier = layout { measurable, constraints ->
+    val px = bleed.roundToPx()
+    val w = constraints.maxWidth + 2 * px
+    val placeable = measurable.measure(constraints.copy(minWidth = w, maxWidth = w))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-px, 0) }
+}
+
+/** Full-bleed home hero: edge to edge, under the status bar, holding the header and the renewal summary. */
 @Composable
-fun HeroCard(data: AppData, onOpen: () -> Unit) {
+fun HomeHero(data: AppData, greeting: String, onLock: () -> Unit, onOpen: () -> Unit) {
     val fd = LocalFd.current
     val active = data.docs.filter { !it.archived && it.expiry != null }
     val attention = active.filter { statusOf(it.expiry) in setOf(Status.SOON, Status.URGENT, Status.EXPIRED) }
         .sortedBy { it.expiry }
     val fraction = if (active.isEmpty()) 0f else attention.size.toFloat() / active.size
+    val shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
     Box(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(fd.heroStart, fd.heroEnd)))
-            .border(1.dp, fd.heroBorder, RoundedCornerShape(24.dp))
-            .clickable(onClick = onOpen)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(fd.heroStart, fd.heroEnd)))
     ) {
         Canvas(Modifier.matchParentSize()) {
-            drawCircle(Color.White.copy(alpha = 0.06f), radius = 96.dp.toPx(), center = Offset(size.width, 0f), style = Stroke(1.dp.toPx()))
-            drawCircle(Color.White.copy(alpha = 0.06f), radius = 64.dp.toPx(), center = Offset(size.width, 0f), style = Stroke(1.dp.toPx()))
+            val c = Offset(size.width, size.height * 0.15f)
+            drawCircle(fd.accent.copy(alpha = 0.10f), radius = 160.dp.toPx(), center = c, style = Stroke(1.dp.toPx()))
+            drawCircle(fd.accent.copy(alpha = 0.10f), radius = 112.dp.toPx(), center = c, style = Stroke(1.dp.toPx()))
+            drawCircle(fd.accent.copy(alpha = 0.10f), radius = 64.dp.toPx(), center = c, style = Stroke(1.dp.toPx()))
         }
-        Column(Modifier.padding(24.dp)) {
+        Column(Modifier.statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 32.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(greeting, color = fd.heroMuted, style = TypeScale.sm, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.family_vault), color = fd.heroInk, style = TypeScale.xxl, fontWeight = FontWeight.ExtraBold)
+                }
+                Surface(
+                    onClick = onLock, shape = RoundedCornerShape(16.dp), color = Color.White.copy(alpha = 0.10f),
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Outlined.Lock, stringResource(R.string.lock_app), tint = fd.accent, modifier = Modifier.size(24.dp))
+                    }
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable(onClick = onOpen).padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
                     Canvas(Modifier.size(64.dp)) {
                         val sw = 8.dp.toPx()
@@ -378,12 +409,15 @@ fun HeroCard(data: AppData, onOpen: () -> Unit) {
                         else stringResource(R.string.hero_need_renewal, attention.size),
                         color = fd.heroInk, style = TypeScale.lg, fontWeight = FontWeight.ExtraBold
                     )
-                    Text(
-                        stringResource(R.string.stats_line, data.persons.size, data.docs.count { !it.archived }),
-                        color = fd.heroMuted, style = TypeScale.xs
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Shield, null, tint = fd.accent, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            stringResource(R.string.stats_line, data.persons.size, data.docs.count { !it.archived }),
+                            color = fd.heroMuted, style = TypeScale.xs
+                        )
+                    }
                 }
-                Icon(Icons.Outlined.Shield, stringResource(R.string.encrypted_on_device), tint = fd.accent, modifier = Modifier.size(24.dp))
             }
             if (attention.isEmpty()) {
                 Spacer(Modifier.height(8.dp))
@@ -393,8 +427,8 @@ fun HeroCard(data: AppData, onOpen: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     attention.take(3).forEach { d ->
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.07f))
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.08f))
+                                .clickable(onClick = onOpen).padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Dot(fd.statusFgOnHero(statusOf(d.expiry)))
