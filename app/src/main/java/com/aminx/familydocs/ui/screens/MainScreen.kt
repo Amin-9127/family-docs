@@ -12,6 +12,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.aminx.familydocs.ui.glassBar
+import com.aminx.familydocs.ui.ambientColor
+import com.aminx.familydocs.ui.rememberAmbientPhase
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
 import com.aminx.familydocs.ui.theme.TypeScale
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -255,6 +259,15 @@ private fun HomeTab(vm: AppViewModel, data: AppData, nav: NavController, openExp
         val c = WindowCompat.getInsetsController(activity.window, view)
         c.isAppearanceLightStatusBars = false
         onDispose { c.isAppearanceLightStatusBars = !dark }
+    }
+    val worst = data.docs.filter { !it.archived && it.expiry != null }.minByOrNull { it.expiry!! }
+        ?.let { statusOf(it.expiry) }?.takeIf { it != Status.VALID }
+    val ambient = ambientColor(worst, fd)
+    val phase = rememberAmbientPhase()
+    Canvas(Modifier.fillMaxWidth().height(640.dp)) {
+        val c = Offset(size.width * (0.5f + 0.15f * kotlin.math.sin(phase.value)), 340.dp.toPx())
+        val r = size.width * 0.9f
+        drawCircle(Brush.radialGradient(listOf(ambient.copy(alpha = if (fd.dark) 0.16f else 0.10f), Color.Transparent), center = c, radius = r), radius = r, center = c)
     }
     LazyColumn(
         Modifier.fillMaxSize(),

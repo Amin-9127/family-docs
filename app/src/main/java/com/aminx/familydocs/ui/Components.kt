@@ -26,6 +26,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.ui.layout.layout
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -391,14 +399,17 @@ fun HomeHero(data: AppData, greeting: String, onLock: () -> Unit, onOpen: () -> 
             .clip(shape)
             .background(Brush.verticalGradient(listOf(fd.heroStart, fd.heroEnd)))
     ) {
-        // Back layer: soft colour glows the glass panels sit on
+        // Back layer: ambient light. Glows drift slowly and the main one takes the colour of the most urgent status.
+        val ambient = ambientColor(attention.firstOrNull()?.let { statusOf(it.expiry) }, fd)
+        val phase = rememberAmbientPhase()
         Canvas(Modifier.matchParentSize()) {
-            val gold = Offset(size.width * 0.92f, size.height * 0.10f)
-            drawCircle(Brush.radialGradient(listOf(fd.accent.copy(alpha = 0.45f), Color.Transparent), center = gold, radius = size.width * 0.55f), radius = size.width * 0.55f, center = gold)
-            val blue = Offset(size.width * 0.05f, size.height * 0.85f)
-            drawCircle(Brush.radialGradient(listOf(Color(0xFF3B82F6).copy(alpha = 0.40f), Color.Transparent), center = blue, radius = size.width * 0.6f), radius = size.width * 0.6f, center = blue)
-            val teal = Offset(size.width * 0.55f, size.height * 0.55f)
-            drawCircle(Brush.radialGradient(listOf(Color(0xFF14B8A6).copy(alpha = 0.18f), Color.Transparent), center = teal, radius = size.width * 0.35f), radius = size.width * 0.35f, center = teal)
+            val w = size.width; val h = size.height
+            val main = Offset(w * (0.88f + 0.06f * kotlin.math.sin(phase.value)), h * (0.12f + 0.06f * kotlin.math.cos(phase.value)))
+            drawCircle(Brush.radialGradient(listOf(ambient.copy(alpha = 0.50f), Color.Transparent), center = main, radius = w * 0.6f), radius = w * 0.6f, center = main)
+            val blue = Offset(w * (0.06f + 0.05f * kotlin.math.cos(phase.value * 0.8f)), h * (0.86f + 0.05f * kotlin.math.sin(phase.value * 0.8f)))
+            drawCircle(Brush.radialGradient(listOf(Color(0xFF3B82F6).copy(alpha = 0.38f), Color.Transparent), center = blue, radius = w * 0.6f), radius = w * 0.6f, center = blue)
+            val gold = Offset(w * (0.5f + 0.12f * kotlin.math.sin(phase.value * 0.6f + 1f)), h * (0.5f + 0.08f * kotlin.math.cos(phase.value * 0.6f)))
+            drawCircle(Brush.radialGradient(listOf(fd.accent.copy(alpha = 0.20f), Color.Transparent), center = gold, radius = w * 0.4f), radius = w * 0.4f, center = gold)
         }
         Column(Modifier.statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 32.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -477,6 +488,29 @@ fun HomeHero(data: AppData, greeting: String, onLock: () -> Unit, onOpen: () -> 
             }
         }
     }
+}
+
+/** Colour of the ambient light: the most urgent status, else a calm teal. */
+fun ambientColor(worst: Status?, fd: com.aminx.familydocs.ui.theme.FdColors): Color = when (worst) {
+    Status.EXPIRED, Status.URGENT -> Color(0xFFEF4444)
+    Status.SOON -> Color(0xFFF59E0B)
+    else -> Color(0xFF14B8A6)
+}
+
+/** A slowly turning angle (one loop every 20 s) that drives the drifting glows. Stays still when the phone turns animations off. */
+@Composable
+fun rememberAmbientPhase(): State<Float> {
+    val ctx = LocalContext.current
+    val motion = remember {
+        runCatching { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }.getOrDefault(1f) > 0f
+    }
+    if (!motion) return remember { mutableFloatStateOf(0.8f) }
+    val t = rememberInfiniteTransition(label = "ambient")
+    // Read only inside draw blocks, so the glow redraws without recomposing the screen
+    return t.animateFloat(
+        initialValue = 0f, targetValue = (2 * Math.PI).toFloat(),
+        animationSpec = infiniteRepeatable(tween(20_000, easing = LinearEasing), RepeatMode.Restart), label = "phase"
+    )
 }
 
 /** Status colours that stay readable on the navy hero in both themes. */

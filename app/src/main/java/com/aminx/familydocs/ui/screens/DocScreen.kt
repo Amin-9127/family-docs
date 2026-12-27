@@ -64,6 +64,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -125,9 +126,16 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
         ) {
             // 1. Status first: what it is and how long it has left
             item {
+                val glow = if (doc.expiry != null && !doc.archived) fd.statusFg(status) else fd.accent
+                val phase = com.aminx.familydocs.ui.rememberAmbientPhase()
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
                         .background(if (doc.expiry != null && !doc.archived) fd.statusBg(status) else fd.surface)
+                        .drawBehind {
+                            val c = androidx.compose.ui.geometry.Offset(size.width * (0.85f + 0.06f * kotlin.math.sin(phase.value)), size.height * (0.2f + 0.1f * kotlin.math.cos(phase.value)))
+                            val r = size.width * 0.7f
+                            drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(glow.copy(alpha = 0.28f), androidx.compose.ui.graphics.Color.Transparent), center = c, radius = r), radius = r, center = c)
+                        }
                         .padding(24.dp)
                 ) {
                     Text(
