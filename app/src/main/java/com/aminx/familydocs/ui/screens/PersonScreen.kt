@@ -110,13 +110,13 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
     ) { pad ->
         LazyColumn(
             Modifier.padding(pad).fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 100.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 104.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
                 FdCard {
                     Column {
-                    Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Avatar(person, 64.dp)
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
@@ -132,8 +132,8 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
                     if (urgent.isNotEmpty()) {
                         val first = urgent.minByOrNull { it.expiry!! }!!
                         Row(
-                            Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 16.dp).clip(RoundedCornerShape(12.dp))
-                                .background(fd.statusBg(statusOf(first.expiry))).padding(horizontal = 12.dp, vertical = 10.dp),
+                            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp).clip(RoundedCornerShape(16.dp))
+                                .background(fd.statusBg(statusOf(first.expiry))).padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
@@ -172,9 +172,9 @@ fun PersonScreen(vm: AppViewModel, data: AppData, nav: NavController, personId: 
             items(docs, key = { it.id }) { d -> DocRow(data, d, showPerson = false) { nav.navigate(Routes.doc(d.id)) } }
             item {
                 FdCard(onClick = { showOld = !showOld }) {
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.Book, null, tint = fd.muted)
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(R.string.old_passports) + " (${oldPassports.size})", color = fd.ink, fontWeight = FontWeight.Bold)
                             Text(stringResource(R.string.old_passports_sub), color = fd.muted, fontSize = 12.sp)

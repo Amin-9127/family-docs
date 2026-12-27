@@ -123,9 +123,9 @@ fun MainScreen(vm: AppViewModel, data: AppData, nav: NavController) {
             FloatingActionButton(
                 onClick = { if (data.persons.isEmpty()) needPerson = true else showCapture = true },
                 containerColor = fd.accent, contentColor = fd.onAccent,
-                shape = RoundedCornerShape(22.dp),
-                modifier = Modifier.size(66.dp).offset(y = 50.dp)
-            ) { Icon(Icons.Outlined.DocumentScanner, stringResource(R.string.scan_document), modifier = Modifier.size(30.dp)) }
+                shape = RoundedCornerShape(24.dp),
+                modifier = Modifier.size(64.dp).offset(y = 48.dp)
+            ) { Icon(Icons.Outlined.DocumentScanner, stringResource(R.string.scan_document), modifier = Modifier.size(32.dp)) }
         },
         floatingActionButtonPosition = FabPosition.Center
     ) { pad ->
@@ -155,7 +155,7 @@ fun PersonDialog(data: AppData, person: Person?, onDismiss: () -> Unit, onSave: 
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (person == null) R.string.add_person else R.string.edit_person)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (person == null) Text(stringResource(R.string.add_person_hint), fontSize = 13.sp)
                 OutlinedTextField(
                     name, { name = it }, label = { Text(stringResource(R.string.full_name)) }, singleLine = true,
@@ -213,8 +213,8 @@ private fun HomeTab(vm: AppViewModel, data: AppData, nav: NavController, openExp
 
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 60.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 64.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -270,11 +270,11 @@ private fun HomeTab(vm: AppViewModel, data: AppData, nav: NavController, openExp
             }
             if (data.persons.isEmpty()) item {
                 FdCard {
-                    Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(stringResource(R.string.empty_people_title), color = fd.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(stringResource(R.string.empty_people_sub), color = fd.muted, fontSize = 13.sp)
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(16.dp))
                         Button(onClick = { addPerson = true }) { Text(stringResource(R.string.add_person)) }
                     }
                 }
@@ -291,7 +291,7 @@ fun FdFilterChip(selected: Boolean, label: String, onClick: () -> Unit) {
     val fd = LocalFd.current
     FilterChip(
         selected = selected, onClick = onClick, label = { Text(label, maxLines = 1) },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = FilterChipDefaults.filterChipColors(
             containerColor = fd.surface, labelColor = fd.muted,
             selectedContainerColor = fd.accent.copy(alpha = 0.18f), selectedLabelColor = fd.accent
@@ -315,8 +315,8 @@ private fun ExpiringTab(data: AppData, nav: NavController) {
     }.sortedBy { it.expiry }
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 60.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 64.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item { Text(stringResource(R.string.tab_expiring), color = fd.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold) }
         item { Text(stringResource(R.string.expiring_sub), color = fd.muted, fontSize = 13.sp) }
@@ -338,8 +338,8 @@ private fun ExpiringTab(data: AppData, nav: NavController) {
         groups.forEach { (title, color, list) ->
             if (list.isNotEmpty()) {
                 item(key = "h$title") {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                        com.aminx.familydocs.ui.Dot(color, 10.dp)
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                        com.aminx.familydocs.ui.Dot(color, 8.dp)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(title), color = fd.ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
                         Text("${list.size}", color = fd.muted, fontWeight = FontWeight.Bold)
@@ -362,8 +362,8 @@ private fun ShareTab(vm: AppViewModel, data: AppData) {
 
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 60.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 64.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item { Text(stringResource(R.string.tab_share), color = fd.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold) }
         item { Text(stringResource(R.string.share_sub), color = fd.muted, fontSize = 13.sp) }
@@ -386,7 +386,7 @@ private fun ShareTab(vm: AppViewModel, data: AppData) {
                 else -> ToggleableState.Indeterminate
             }
             FdCard {
-                Column(Modifier.padding(vertical = 6.dp)) {
+                Column(Modifier.padding(vertical = 8.dp)) {
                     Row(
                         Modifier.fillMaxWidth().clickable { expanded[p.id] = !(expanded[p.id] ?: false) }.padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -395,8 +395,8 @@ private fun ShareTab(vm: AppViewModel, data: AppData) {
                             val v = state != ToggleableState.On
                             docs.forEach { selected[it.id] = v }
                         }, enabled = docs.isNotEmpty())
-                        Avatar(p, 36.dp)
-                        Spacer(Modifier.width(10.dp))
+                        Avatar(p, 40.dp)
+                        Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text(p.fullName, color = fd.ink, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(stringResource(R.string.selected_of, n, docs.size), color = fd.muted, fontSize = 12.sp)
@@ -406,7 +406,7 @@ private fun ShareTab(vm: AppViewModel, data: AppData) {
                     }
                     if (expanded[p.id] == true) docs.forEach { d ->
                         Row(
-                            Modifier.fillMaxWidth().clickable { selected[d.id] = !(selected[d.id] ?: false) }.padding(start = 48.dp, end = 12.dp),
+                            Modifier.fillMaxWidth().clickable { selected[d.id] = !(selected[d.id] ?: false) }.padding(start = 48.dp, end = 16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Checkbox(checked = selected[d.id] == true, onCheckedChange = { selected[d.id] = it })
@@ -422,7 +422,7 @@ private fun ShareTab(vm: AppViewModel, data: AppData) {
         item { SectionTitle(stringResource(R.string.format)) }
         item {
             FdCard {
-                Column(Modifier.padding(vertical = 6.dp)) {
+                Column(Modifier.padding(vertical = 8.dp)) {
                     FormatRow(format == ShareFormat.ZIP, stringResource(R.string.format_zip), stringResource(R.string.format_zip_sub)) { format = ShareFormat.ZIP }
                     FormatRow(format == ShareFormat.MERGED_PER_PERSON, stringResource(R.string.format_merged), stringResource(R.string.format_merged_sub)) { format = ShareFormat.MERGED_PER_PERSON }
                     FormatRow(format == ShareFormat.SINGLE_PDF, stringResource(R.string.format_single), stringResource(R.string.format_single_sub)) { format = ShareFormat.SINGLE_PDF }
@@ -435,7 +435,7 @@ private fun ShareTab(vm: AppViewModel, data: AppData) {
                     val sel: Map<String, List<Doc>> = data.persons.associate { p -> p.id to data.activeDocs(p.id).filter { selected[it.id] == true } }
                     if (sel.values.all { it.isEmpty() }) vm.toast(R.string.err_nothing_selected) else vm.shareSelection(sel, format)
                 },
-                modifier = Modifier.fillMaxWidth().height(54.dp)
+                modifier = Modifier.fillMaxWidth().height(56.dp)
             ) {
                 Icon(Icons.Outlined.Share, null)
                 Spacer(Modifier.width(8.dp))

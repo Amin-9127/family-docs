@@ -71,8 +71,8 @@ fun TypesScreen(vm: AppViewModel, data: AppData, onBack: () -> Unit) {
     ) { pad ->
         LazyColumn(
             Modifier.padding(pad).fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 100.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 104.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item { Text(stringResource(R.string.types_sub), color = fd.muted, fontSize = 13.sp) }
             item { SectionTitle(stringResource(R.string.built_in_types)) }

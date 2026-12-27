@@ -121,10 +121,10 @@ fun FamilyDocsTheme(dark: Boolean, content: @Composable () -> Unit) {
             colorScheme = scheme,
             typography = typo,
             shapes = Shapes(
-                small = RoundedCornerShape(12.dp),
-                medium = RoundedCornerShape(18.dp),
+                small = RoundedCornerShape(16.dp),
+                medium = RoundedCornerShape(16.dp),
                 large = RoundedCornerShape(24.dp),
-                extraLarge = RoundedCornerShape(28.dp)
+                extraLarge = RoundedCornerShape(32.dp)
             ),
             content = content
         )
@@ -132,3 +132,19 @@ fun FamilyDocsTheme(dark: Boolean, content: @Composable () -> Unit) {
 }
 
 val SmallLabel = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+
+/**
+ * 8-point grid. Every spacing, padding, size and corner radius in the UI is a multiple of 8dp,
+ * with 4dp as the only half-step (tight gaps inside badges and chips). Borders stay 1dp.
+ */
+object Grid {
+    val half = 4.dp
+    val x1 = 8.dp
+    val x2 = 16.dp
+    val x3 = 24.dp
+    val x4 = 32.dp
+    val x5 = 40.dp
+    val x6 = 48.dp
+    val x7 = 56.dp
+    val x8 = 64.dp
+}

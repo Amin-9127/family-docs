@@ -87,25 +87,25 @@ fun CaptureDialog(capture: Capture, onManual: (() -> Unit)? = null, onDismiss: (
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.add_document)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { onDismiss(); capture.scan() }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Icon(Icons.Outlined.DocumentScanner, null)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.scan_camera), modifier = Modifier.weight(1f))
                 }
                 OutlinedButton(onClick = { onDismiss(); capture.importPhotos() }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Icon(Icons.Outlined.PhotoLibrary, null)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.upload_photos), modifier = Modifier.weight(1f))
                 }
                 OutlinedButton(onClick = { onDismiss(); capture.importPdf() }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Icon(Icons.Outlined.PictureAsPdf, null)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.import_pdf), modifier = Modifier.weight(1f))
                 }
                 if (onManual != null) OutlinedButton(onClick = { onDismiss(); onManual() }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Icon(Icons.Outlined.EditNote, null)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.enter_manually), modifier = Modifier.weight(1f))
                 }
                 Text(stringResource(R.string.scan_hint), modifier = Modifier.padding(top = 4.dp))

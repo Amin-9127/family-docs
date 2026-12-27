@@ -143,20 +143,20 @@ fun CountryPickerDialog(data: AppData, current: String, onDismiss: () -> Unit, o
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(8.dp))
-                LazyColumn(Modifier.heightIn(max = 380.dp)) {
+                LazyColumn(Modifier.heightIn(max = 384.dp)) {
                     item {
                         Row(
-                            Modifier.fillMaxWidth().clickable { onPick("") }.padding(vertical = 12.dp, horizontal = 4.dp),
+                            Modifier.fillMaxWidth().clickable { onPick("") }.padding(vertical = 16.dp, horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) { Text(stringResource(R.string.no_country), color = fd.muted, modifier = Modifier.weight(1f)); if (current.isBlank()) Text("✓", color = fd.accent) }
                     }
                     items(shown, key = { it.first }) { (code, name) ->
                         Row(
-                            Modifier.fillMaxWidth().clickable { onPick(code) }.padding(vertical = 12.dp, horizontal = 4.dp),
+                            Modifier.fillMaxWidth().clickable { onPick(code) }.padding(vertical = 16.dp, horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(Countries.flag(code), fontSize = 20.sp)
-                            Spacer(Modifier.width(12.dp))
+                            Spacer(Modifier.width(16.dp))
                             Text(name, color = fd.ink, modifier = Modifier.weight(1f))
                             if (code == current) Text("✓", color = fd.accent, fontWeight = FontWeight.Bold)
                         }
@@ -175,10 +175,10 @@ fun CountryField(data: AppData, code: String, label: String, onChange: (String) 
     var open by remember { mutableStateOf(false) }
     val fd = LocalFd.current
     Surface(
-        onClick = { open = true }, shape = RoundedCornerShape(12.dp), color = fd.surface,
+        onClick = { open = true }, shape = RoundedCornerShape(16.dp), color = fd.surface,
         border = BorderStroke(1.dp, fd.muted.copy(alpha = 0.5f)), modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Text(label, color = fd.muted, fontSize = 12.sp)
             Text(if (code.isBlank()) stringResource(R.string.no_country) else countryLabel(code), color = fd.ink, fontSize = 16.sp)
         }
@@ -199,7 +199,7 @@ fun StatusChip(expiry: LocalDate?, text: String = daysText(expiry)) {
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .background(fd.statusBg(s))
-            .padding(horizontal = 9.dp, vertical = 4.dp)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
     )
 }
 
@@ -211,7 +211,7 @@ fun Avatar(person: Person, size: Dp = 48.dp, status: Status? = null) {
         Box(
             Modifier
                 .size(size)
-                .clip(RoundedCornerShape(size / 3))
+                .clip(RoundedCornerShape(if (size >= 56.dp) 24.dp else 16.dp))
                 .background(color.copy(alpha = 0.16f)),
             contentAlignment = Alignment.Center
         ) {
@@ -222,8 +222,8 @@ fun Avatar(person: Person, size: Dp = 48.dp, status: Status? = null) {
         }
         if (status != null && status != Status.NONE && status != Status.VALID) {
             Box(
-                Modifier.align(Alignment.BottomEnd).offset(x = 3.dp, y = 3.dp).size(16.dp).clip(CircleShape)
-                    .background(fd.surface).padding(3.dp).clip(CircleShape).background(fd.statusFg(status))
+                Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 4.dp).size(16.dp).clip(CircleShape)
+                    .background(fd.surface).padding(4.dp).clip(CircleShape).background(fd.statusFg(status))
             )
         }
     }
@@ -234,7 +234,7 @@ fun FdCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content
     val fd = LocalFd.current
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         color = fd.surface,
         border = BorderStroke(1.dp, fd.border),
         onClick = onClick ?: {},
@@ -248,9 +248,9 @@ fun PersonCard(data: AppData, person: Person, onClick: () -> Unit) {
     val docs = data.activeDocs(person.id)
     val next = docs.firstOrNull { it.expiry != null }
     FdCard(onClick = onClick) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Avatar(person, status = next?.let { statusOf(it.expiry) })
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     person.fullName, color = fd.ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
@@ -264,11 +264,11 @@ fun PersonCard(data: AppData, person: Person, onClick: () -> Unit) {
                 else stringResource(R.string.person_sub, person.relation, docs.size)
                 Text(sub, color = fd.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {
                 if (next != null) {
                     StatusChip(next.expiry)
-                    Spacer(Modifier.height(5.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(formatDate(next.expiry), color = fd.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 } else {
                     Text(stringResource(R.string.no_docs_short), color = fd.muted, fontSize = 12.sp)
@@ -282,16 +282,16 @@ fun PersonCard(data: AppData, person: Person, onClick: () -> Unit) {
 fun DocRow(data: AppData, doc: Doc, showPerson: Boolean, onClick: () -> Unit) {
     val fd = LocalFd.current
     FdCard(onClick = onClick) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(52.dp, 64.dp).clip(RoundedCornerShape(10.dp)).background(fd.surface2),
+                Modifier.size(56.dp, 64.dp).clip(RoundedCornerShape(8.dp)).background(fd.surface2),
                 contentAlignment = Alignment.Center
             ) {
                 val first = doc.pages.firstOrNull()
-                if (first != null) PageImage(first, 300, Modifier.size(52.dp, 64.dp), ContentScale.Crop)
+                if (first != null) PageImage(first, 300, Modifier.size(56.dp, 64.dp), ContentScale.Crop)
                 else Icon(Icons.Outlined.EditNote, null, tint = fd.muted)
             }
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     (if (doc.country.isNotBlank()) Countries.flag(doc.country) + " " else "") + typeName(data, doc.type),
@@ -308,7 +308,7 @@ fun DocRow(data: AppData, doc: Doc, showPerson: Boolean, onClick: () -> Unit) {
                     color = fd.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
                 )
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(8.dp))
             if (doc.expiry != null) StatusChip(doc.expiry)
         }
     }
@@ -349,20 +349,20 @@ fun HeroCard(data: AppData, onOpen: () -> Unit) {
     Box(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
+            .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(fd.heroStart, fd.heroEnd)))
-            .border(1.dp, fd.heroBorder, RoundedCornerShape(26.dp))
+            .border(1.dp, fd.heroBorder, RoundedCornerShape(24.dp))
             .clickable(onClick = onOpen)
     ) {
         Canvas(Modifier.matchParentSize()) {
-            drawCircle(Color.White.copy(alpha = 0.06f), radius = 95.dp.toPx(), center = Offset(size.width, 0f), style = Stroke(1.dp.toPx()))
-            drawCircle(Color.White.copy(alpha = 0.06f), radius = 60.dp.toPx(), center = Offset(size.width, 0f), style = Stroke(1.dp.toPx()))
+            drawCircle(Color.White.copy(alpha = 0.06f), radius = 96.dp.toPx(), center = Offset(size.width, 0f), style = Stroke(1.dp.toPx()))
+            drawCircle(Color.White.copy(alpha = 0.06f), radius = 64.dp.toPx(), center = Offset(size.width, 0f), style = Stroke(1.dp.toPx()))
         }
-        Column(Modifier.padding(20.dp)) {
+        Column(Modifier.padding(24.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
                     Canvas(Modifier.size(64.dp)) {
-                        val sw = 6.dp.toPx()
+                        val sw = 8.dp.toPx()
                         val inset = sw / 2
                         val arcSize = Size(size.width - sw, size.height - sw)
                         drawArc(Color.White.copy(alpha = 0.16f), 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(sw))
@@ -370,7 +370,7 @@ fun HeroCard(data: AppData, onOpen: () -> Unit) {
                     }
                     Text("${attention.size}", color = fd.heroInk, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                 }
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
                         if (attention.isEmpty()) stringResource(R.string.hero_all_good)
@@ -382,22 +382,22 @@ fun HeroCard(data: AppData, onOpen: () -> Unit) {
                         color = fd.heroMuted, fontSize = 12.sp
                     )
                 }
-                Icon(Icons.Outlined.Shield, stringResource(R.string.encrypted_on_device), tint = fd.accent, modifier = Modifier.size(22.dp))
+                Icon(Icons.Outlined.Shield, stringResource(R.string.encrypted_on_device), tint = fd.accent, modifier = Modifier.size(24.dp))
             }
             if (attention.isEmpty()) {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.hero_all_good_sub), color = fd.heroMuted, fontSize = 13.sp)
             } else {
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(16.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     attention.take(3).forEach { d ->
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.07f))
-                                .padding(horizontal = 12.dp, vertical = 9.dp),
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.07f))
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Dot(fd.statusFgOnHero(statusOf(d.expiry)))
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(Modifier.width(8.dp))
                             Text(
                                 (data.person(d.personId)?.fullName ?: "") + " · " + typeName(data, d.type),
                                 color = fd.heroInk, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold,
@@ -426,8 +426,8 @@ private fun com.aminx.familydocs.ui.theme.FdColors.statusFgOnHero(s: Status): Co
 private fun HeroStat(modifier: Modifier, value: String, label: String) {
     val fd = LocalFd.current
     Column(
-        modifier.clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.08f))
-            .padding(horizontal = 12.dp, vertical = 10.dp)
+        modifier.clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.08f))
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Text(value, color = fd.heroInk, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
         Text(label, color = fd.heroMuted, fontSize = 11.sp)
@@ -447,10 +447,10 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: @Composa
 fun IconSquare(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, tint: Color, onClick: () -> Unit) {
     val fd = LocalFd.current
     Surface(
-        onClick = onClick, shape = RoundedCornerShape(14.dp), color = fd.surface,
-        border = BorderStroke(1.dp, fd.border), modifier = Modifier.size(44.dp)
+        onClick = onClick, shape = RoundedCornerShape(16.dp), color = fd.surface,
+        border = BorderStroke(1.dp, fd.border), modifier = Modifier.size(48.dp)
     ) {
-        Box(contentAlignment = Alignment.Center) { Icon(icon, desc, tint = tint, modifier = Modifier.size(22.dp)) }
+        Box(contentAlignment = Alignment.Center) { Icon(icon, desc, tint = tint, modifier = Modifier.size(24.dp)) }
     }
 }
 

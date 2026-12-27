@@ -93,8 +93,8 @@ fun SettingsTab(vm: AppViewModel, data: AppData, nav: NavController) {
 
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 60.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 64.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item { Text(stringResource(R.string.tab_settings), color = fd.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold) }
 
@@ -198,7 +198,7 @@ fun autoLockLabel(min: Int): String =
 @Composable
 private fun Group(title: String) {
     val fd = LocalFd.current
-    Text(title, color = fd.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp, start = 4.dp))
+    Text(title, color = fd.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp, start = 4.dp))
 }
 
 @Composable
@@ -206,7 +206,7 @@ fun NavRow(icon: ImageVector, title: String, sub: String?, onClick: () -> Unit) 
     val fd = LocalFd.current
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = fd.accent, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = fd.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             if (!sub.isNullOrBlank()) Text(sub, color = fd.muted, fontSize = 12.5.sp)
@@ -244,7 +244,7 @@ fun DaysDialog(initial: List<Int>, onDismiss: () -> Unit, onSave: (List<Int>) ->
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.reminder_days)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.reminder_days_sub), fontSize = 13.sp, color = fd.muted)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     days.forEach { d ->
@@ -285,7 +285,7 @@ fun PasswordDialog(title: String, message: String, confirm: Boolean, onDismiss: 
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(message, fontSize = 13.sp, color = fd.muted)
                 OutlinedTextField(p1, { p1 = it; err = null }, label = { Text(stringResource(R.string.backup_password)) }, singleLine = true,
                     visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))

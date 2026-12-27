@@ -153,14 +153,14 @@ fun LockScreen(vm: AppViewModel) {
             .verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(Modifier.height(36.dp))
+        Spacer(Modifier.height(40.dp))
         Box(
             Modifier.size(72.dp).clip(RoundedCornerShape(24.dp)).background(fd.accent.copy(alpha = 0.15f)),
             contentAlignment = Alignment.Center
-        ) { Icon(Icons.Outlined.Lock, null, tint = fd.accent, modifier = Modifier.size(34.dp)) }
-        Spacer(Modifier.height(18.dp))
+        ) { Icon(Icons.Outlined.Lock, null, tint = fd.accent, modifier = Modifier.size(32.dp)) }
+        Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.app_name), color = fd.ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             if (required > 1) stringResource(R.string.unlock_step, passed.size + 1, required) else stringResource(R.string.unlock_sub),
             color = fd.muted, fontSize = 14.sp, textAlign = TextAlign.Center
@@ -176,13 +176,13 @@ fun LockScreen(vm: AppViewModel) {
                         colors = if (sel) ButtonDefaults.outlinedButtonColors(containerColor = fd.accent.copy(alpha = 0.15f), contentColor = fd.accent)
                         else ButtonDefaults.outlinedButtonColors(contentColor = fd.muted)
                     ) {
-                        Icon(methodIcon(m), null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
+                        Icon(methodIcon(m), null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(8.dp))
                         Text(methodName(m))
                     }
                 }
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(24.dp))
         }
 
         if (coolingDown) {
@@ -207,11 +207,11 @@ fun LockScreen(vm: AppViewModel) {
                 Spacer(Modifier.height(16.dp))
                 Button(
                     onClick = { if (prefs.checkPassword(text)) pass(LockMethod.PASSWORD) else { fail(); text = "" } },
-                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                    modifier = Modifier.fillMaxWidth().height(56.dp)
                 ) { Text(stringResource(R.string.unlock)) }
             }
             LockMethod.FINGERPRINT -> {
-                Button(onClick = { askBio() }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                Button(onClick = { askBio() }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Icon(Icons.Outlined.Fingerprint, null)
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.use_fingerprint))
@@ -241,10 +241,10 @@ fun PinPad(error: Boolean, onChange: () -> Unit, onSubmit: (String) -> Unit) {
     var pin by remember { mutableStateOf("") }
     LaunchedEffect(error) { if (error) pin = "" }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(20.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.height(24.dp)) {
             repeat(maxOf(4, pin.length)) { i ->
                 Box(
-                    Modifier.size(14.dp).clip(CircleShape)
+                    Modifier.size(16.dp).clip(CircleShape)
                         .background(if (i < pin.length) fd.accent else fd.surface2)
                 )
             }
@@ -253,10 +253,10 @@ fun PinPad(error: Boolean, onChange: () -> Unit, onSubmit: (String) -> Unit) {
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.wrong_pin), color = fd.red, fontSize = 13.sp)
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(24.dp))
         val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "ok")
         keys.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 row.forEach { k ->
                     val bg = if (k == "ok") fd.accent else fd.surface
                     androidx.compose.material3.Surface(
@@ -282,7 +282,7 @@ fun PinPad(error: Boolean, onChange: () -> Unit, onSubmit: (String) -> Unit) {
                     }
                 }
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
@@ -322,7 +322,7 @@ class SecurityDraft(prefs: Prefs, bioOk: Boolean) {
 @Composable
 fun SecurityEditor(draft: SecurityDraft, prefs: Prefs, bioOk: Boolean) {
     val fd = LocalFd.current
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         FdCard {
             Column(Modifier.padding(16.dp)) {
                 ToggleRow(Icons.Outlined.Fingerprint, stringResource(R.string.fingerprint),
@@ -377,7 +377,7 @@ fun ToggleRow(
     val fd = LocalFd.current
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Icon(icon, null, tint = fd.accent, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = fd.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             if (sub != null) Text(sub, color = fd.muted, fontSize = 12.5.sp)
@@ -399,10 +399,10 @@ fun SetupScreen(vm: AppViewModel) {
 
     Column(
         Modifier.fillMaxSize().background(fd.bg).statusBarsPadding().navigationBarsPadding().imePadding()
-            .verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.welcome_title), color = fd.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
         Text(stringResource(R.string.welcome_sub), color = fd.muted, fontSize = 14.sp)
         Text(stringResource(R.string.language), color = fd.ink, fontWeight = FontWeight.Bold)
@@ -420,9 +420,9 @@ fun SetupScreen(vm: AppViewModel) {
                     if (Build.VERSION.SDK_INT >= 33) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             },
-            modifier = Modifier.fillMaxWidth().height(54.dp)
+            modifier = Modifier.fillMaxWidth().height(56.dp)
         ) { Text(stringResource(R.string.start)) }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -430,7 +430,7 @@ fun SetupScreen(vm: AppViewModel) {
 fun LanguagePicker() {
     val fd = LocalFd.current
     val lang = currentLanguage()
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("en" to "English", "ar" to "العربية").forEach { (tag, label) ->
             val sel = lang == tag
             OutlinedButton(
@@ -463,11 +463,11 @@ fun SecurityScreen(vm: AppViewModel, onBack: () -> Unit) {
     ) { pad ->
         Column(
             Modifier.padding(pad).fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             SecurityEditor(draft, vm.prefs, bioOk)
             error?.let { Text(stringResource(it), color = fd.red) }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = onBack) { Text(stringResource(R.string.cancel)) }
                 Spacer(Modifier.weight(1f))
                 Button(onClick = {

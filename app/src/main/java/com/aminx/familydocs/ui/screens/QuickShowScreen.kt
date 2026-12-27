@@ -61,7 +61,7 @@ fun QuickShowScreen(data: AppData, docId: String, onClose: () -> Unit) {
                 )
                 if (doc.number.isNotBlank()) Text(doc.number, color = Color.White.copy(alpha = 0.8f))
             }
-            Text("${pager.currentPage + 1}/${doc.pages.size}", color = Color.White, modifier = Modifier.padding(end = 12.dp))
+            Text("${pager.currentPage + 1}/${doc.pages.size}", color = Color.White, modifier = Modifier.padding(end = 16.dp))
         }
     }
 }

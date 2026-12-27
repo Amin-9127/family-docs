@@ -126,7 +126,7 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
         containerColor = fd.bg,
         bottomBar = {
             Surface(color = fd.bg) {
-                Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 20.dp, vertical = 10.dp)) {
+                Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 24.dp, vertical = 8.dp)) {
                     Button(
                         onClick = {
                             val pid = personId
@@ -143,7 +143,7 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
                             }
                         },
                         enabled = !vm.busy,
-                        modifier = Modifier.fillMaxWidth().height(54.dp)
+                        modifier = Modifier.fillMaxWidth().height(56.dp)
                     ) { Text(stringResource(R.string.save), fontWeight = FontWeight.Bold) }
                 }
             }
@@ -157,40 +157,40 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
         }
     ) { pad ->
         Column(
-            Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (isNew && pages.isEmpty()) {
                 Text(stringResource(R.string.manual_hint), color = fd.muted, fontSize = 13.sp)
             }
             if (isNew) {
                 FormLabel(stringResource(R.string.section_pages))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     itemsIndexed(pages) { i, bytes ->
-                        Box(Modifier.size(110.dp, 140.dp).clip(RoundedCornerShape(14.dp)).background(fd.surface2)
+                        Box(Modifier.size(112.dp, 144.dp).clip(RoundedCornerShape(16.dp)).background(fd.surface2)
                             .clickable(enabled = i > 0) { vm.movePendingFirst(i) }) {
                             BytesImage(bytes, 500, Modifier.fillMaxSize(), ContentScale.Crop)
                             IconButton(
                                 onClick = { vm.removePending(i) },
-                                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(30.dp)
-                                    .clip(RoundedCornerShape(10.dp)).background(fd.bg.copy(alpha = 0.75f))
+                                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(32.dp)
+                                    .clip(RoundedCornerShape(8.dp)).background(fd.bg.copy(alpha = 0.75f))
                             ) { Icon(Icons.Outlined.Close, stringResource(R.string.delete_page), tint = fd.ink, modifier = Modifier.size(16.dp)) }
                             Text(
                                 if (i == 0) stringResource(R.string.page_first) else "${i + 1}",
                                 color = if (i == 0) fd.onAccent else fd.ink, fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                                modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).clip(RoundedCornerShape(8.dp))
-                                    .background(if (i == 0) fd.accent else fd.bg.copy(alpha = 0.75f)).padding(horizontal = 7.dp, vertical = 3.dp)
+                                modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).clip(RoundedCornerShape(8.dp))
+                                    .background(if (i == 0) fd.accent else fd.bg.copy(alpha = 0.75f)).padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
                     }
                     item {
                         Surface(
-                            onClick = { addMore = true }, shape = RoundedCornerShape(14.dp), color = fd.surface,
-                            border = BorderStroke(1.dp, fd.accent.copy(alpha = 0.5f)), modifier = Modifier.size(110.dp, 140.dp)
+                            onClick = { addMore = true }, shape = RoundedCornerShape(16.dp), color = fd.surface,
+                            border = BorderStroke(1.dp, fd.accent.copy(alpha = 0.5f)), modifier = Modifier.size(112.dp, 144.dp)
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 Icon(Icons.Outlined.AddAPhoto, null, tint = fd.accent)
-                                Spacer(Modifier.height(6.dp))
+                                Spacer(Modifier.height(8.dp))
                                 Text(stringResource(R.string.add_page), color = fd.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
@@ -201,14 +201,14 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
             if (isNew && pages.isNotEmpty() && !isOldPassport) {
 
                 FdCard {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.AutoAwesome, null, tint = fd.accent)
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(16.dp))
                         val s = suggestion
                         when {
                             reading -> {
                                 Text(stringResource(R.string.auto_reading), color = fd.muted, modifier = Modifier.weight(1f))
-                                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                                CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                             }
                             s == null || (s.expiry == null && s.number == null) ->
                                 Text(stringResource(R.string.auto_none), color = fd.muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
@@ -296,9 +296,9 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
                             Text(if (expiry == null) stringResource(R.string.pick_expiry) else formatDate(expiry))
                         }
                         if (isNew) {
-                            Spacer(Modifier.height(12.dp))
+                            Spacer(Modifier.height(16.dp))
                             Text(stringResource(R.string.reminders), color = fd.ink, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(Modifier.height(8.dp))
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 reminders.forEach { d ->
                                     InputChip(
@@ -317,7 +317,7 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
 
             error?.let { Text(stringResource(it), color = fd.red) }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(16.dp))
         }
         if (vm.busy) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     }
@@ -346,5 +346,5 @@ fun DocFormScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: St
 @Composable
 private fun FormLabel(text: String) {
     val fd = LocalFd.current
-    Text(text, color = fd.accent, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+    Text(text, color = fd.accent, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
 }

@@ -119,22 +119,22 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
     ) { pad ->
         LazyColumn(
             Modifier.padding(pad).fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 40.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 40.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // 1. Status first: what it is and how long it has left
             item {
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
                         .background(if (doc.expiry != null && !doc.archived) fd.statusBg(status) else fd.surface)
-                        .padding(20.dp)
+                        .padding(24.dp)
                 ) {
                     Text(
                         (if (doc.country.isNotBlank()) Countries.flag(doc.country) + "  " else "") + tName,
                         color = fd.ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold
                     )
                     if (doc.number.isNotBlank()) Text(doc.number, color = fd.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(16.dp))
                     when {
                         isOld -> Text(stringResource(R.string.pages_count, doc.pages.size), color = fd.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
                         doc.expiry == null -> Text(stringResource(R.string.no_expiry), color = fd.muted, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
@@ -151,22 +151,22 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
             if (doc.archived) item {
                 Text(
                     stringResource(R.string.archived_banner), color = fd.amber, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(fd.amberBg).padding(12.dp)
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(fd.amberBg).padding(16.dp)
                 )
             }
             // 2. Main actions
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = { vm.shareDoc(doc) }, modifier = Modifier.weight(1f).height(52.dp), shape = RoundedCornerShape(16.dp)) {
-                        Icon(Icons.Outlined.Share, null, modifier = Modifier.size(20.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { vm.shareDoc(doc) }, modifier = Modifier.weight(1f).height(56.dp), shape = RoundedCornerShape(16.dp)) {
+                        Icon(Icons.Outlined.Share, null, modifier = Modifier.size(24.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.share_pdf), fontWeight = FontWeight.Bold)
                     }
                     if (doc.pages.isNotEmpty()) FilledTonalButton(
-                        onClick = { nav.navigate(Routes.show(doc.id)) }, modifier = Modifier.weight(1f).height(52.dp), shape = RoundedCornerShape(16.dp),
+                        onClick = { nav.navigate(Routes.show(doc.id)) }, modifier = Modifier.weight(1f).height(56.dp), shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(containerColor = fd.surface2, contentColor = fd.ink)
                     ) {
-                        Icon(Icons.Outlined.Fullscreen, null, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Outlined.Fullscreen, null, modifier = Modifier.size(24.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.quick_show), fontWeight = FontWeight.Bold)
                     }
@@ -175,7 +175,7 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
             // 3. Pages
             if (doc.pages.isEmpty()) item {
                 FdCard {
-                    Column(Modifier.padding(18.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.padding(16.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(stringResource(R.string.no_pages), color = fd.muted, fontSize = 13.sp)
                     }
                 }
@@ -183,9 +183,9 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
             if (doc.pages.isNotEmpty()) item {
                 val pager = rememberPagerState { doc.pages.size }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    HorizontalPager(state = pager, pageSpacing = 12.dp, modifier = Modifier.fillMaxWidth().height(240.dp)) { i ->
+                    HorizontalPager(state = pager, pageSpacing = 16.dp, modifier = Modifier.fillMaxWidth().height(240.dp)) { i ->
                         Box(
-                            Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).background(fd.surface2)
+                            Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)).background(fd.surface2)
                                 .clickable { nav.navigate(Routes.show(doc.id)) },
                             contentAlignment = Alignment.Center
                         ) {
@@ -193,18 +193,18 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
                             if (!doc.archived && doc.pages.size > 1) {
                                 IconButton(
                                     onClick = { pageToDelete = doc.pages[i] },
-                                    modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(36.dp)
-                                        .clip(RoundedCornerShape(10.dp)).background(fd.bg.copy(alpha = 0.7f))
-                                ) { Icon(Icons.Outlined.Delete, stringResource(R.string.delete_page), tint = fd.ink, modifier = Modifier.size(18.dp)) }
+                                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(40.dp)
+                                        .clip(RoundedCornerShape(8.dp)).background(fd.bg.copy(alpha = 0.7f))
+                                ) { Icon(Icons.Outlined.Delete, stringResource(R.string.delete_page), tint = fd.ink, modifier = Modifier.size(16.dp)) }
                             }
                         }
                     }
                     if (doc.pages.size > 1) {
                         Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             repeat(doc.pages.size) { i ->
                                 Box(
-                                    Modifier.size(if (i == pager.currentPage) 18.dp else 6.dp, 6.dp).clip(RoundedCornerShape(3.dp))
+                                    Modifier.size(if (i == pager.currentPage) 16.dp else 8.dp, 8.dp).clip(RoundedCornerShape(4.dp))
                                         .background(if (i == pager.currentPage) fd.accent else fd.muted.copy(alpha = 0.4f))
                                 )
                             }
@@ -214,7 +214,7 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
             }
             // 4. Secondary actions as equal tiles
             if (!doc.archived) item {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     ActionTile(Icons.Outlined.Edit, stringResource(R.string.edit)) { nav.navigate(Routes.form(docId = doc.id)) }
                     ActionTile(Icons.Outlined.AddAPhoto, stringResource(R.string.add_pages)) { addPagesDialog = true }
                     if (!isOld) ActionTile(Icons.Outlined.Autorenew, stringResource(R.string.renew)) { renewDialog = true }
@@ -232,7 +232,7 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
             // 5. Details
             item {
                 FdCard {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         InfoRow(stringResource(R.string.person), person?.fullName ?: "—")
                         InfoRow(stringResource(R.string.doc_type), tName)
                         InfoRow(stringResource(R.string.country), if (doc.country.isBlank()) "—" else countryLabel(doc.country))
@@ -268,9 +268,9 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
                 history.forEach { h ->
                     item(key = h.id) {
                         FdCard(onClick = { nav.navigate(Routes.doc(h.id)) }) {
-                            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Outlined.History, null, tint = fd.muted)
-                                Spacer(Modifier.width(12.dp))
+                                Spacer(Modifier.width(16.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(h.number.ifBlank { tName }, color = fd.ink, fontWeight = FontWeight.Bold)
                                     Text(stringResource(R.string.expired_on, formatDate(h.expiry)), color = fd.muted, fontSize = 12.sp)
@@ -284,8 +284,8 @@ fun DocScreen(vm: AppViewModel, data: AppData, nav: NavController, docId: String
             item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     TextButton(onClick = { confirmDelete = true }) {
-                        Icon(Icons.Outlined.Delete, null, tint = fd.red, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
+                        Icon(Icons.Outlined.Delete, null, tint = fd.red, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.delete_document), color = fd.red, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -331,11 +331,11 @@ private fun RowScope.ActionTile(icon: ImageVector, label: String, onClick: () ->
     val fd = LocalFd.current
     Surface(
         onClick = onClick, shape = RoundedCornerShape(16.dp), color = fd.surface,
-        border = BorderStroke(1.dp, fd.border), modifier = Modifier.weight(1f).height(76.dp)
+        border = BorderStroke(1.dp, fd.border), modifier = Modifier.weight(1f).height(80.dp)
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = Modifier.padding(6.dp)) {
-            Icon(icon, null, tint = fd.accent, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.height(6.dp))
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = Modifier.padding(8.dp)) {
+            Icon(icon, null, tint = fd.accent, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.height(8.dp))
             Text(label, color = fd.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
