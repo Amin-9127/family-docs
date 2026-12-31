@@ -10,4 +10,4 @@ Android app to keep the family's documents (passports, Qatar IDs, licences, visa
 
 ## Get the APK
 Every push to `main` builds a signed APK and publishes it under **Releases** (latest: https://github.com/Amin-9127/family-docs/releases/latest).
-All builds use the same signing key, so updates install over the previous version.
+Release builds are signed with a key kept in GitHub Actions secrets, so updates install over the previous version. The signing key changed once: if you have an older build installed, make a backup in the app, uninstall it, install the new APK and restore.

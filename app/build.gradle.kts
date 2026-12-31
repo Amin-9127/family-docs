@@ -18,22 +18,24 @@ android {
         versionName = "1.0.$buildNumber"
     }
 
+    // The release key is never committed. CI provides it from GitHub Actions secrets.
+    val keystorePath = System.getenv("KEYSTORE_FILE")
+
     signingConfigs {
-        create("fixed") {
-            storeFile = file("familydocs.keystore")
-            storePassword = "familydocs"
-            keyAlias = "familydocs"
-            keyPassword = "familydocs"
+        if (keystorePath != null) {
+            create("fixed") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = "familydocs"
+                keyPassword = System.getenv("KEYSTORE_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("fixed")
-        }
-        debug {
-            signingConfig = signingConfigs.getByName("fixed")
+            signingConfig = signingConfigs.findByName("fixed")
         }
     }
 
